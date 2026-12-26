@@ -1,8 +1,8 @@
 package team.frostfield.xtrafight.mixins.epicfight.common;
 
-import team.frostfield.xtrafight.events.xtrafight_api.XtraFightAPIDispatchableEvents;
-import team.frostfield.xtrafight.events.xtrafight_api.skill.AddGuardMotionsDispatchEvent;
-import team.frostfield.xtrafight.events.xtrafight_api.skill.AddGuardMotionsDispatchEvent.Normal;
+import team.frostfield.xtrafight.events.xtrafight.XtraFightAPIDispatchableEvents;
+import team.frostfield.xtrafight.events.xtrafight.skill.AddGuardMotionsDispatchEvent;
+import team.frostfield.xtrafight.events.xtrafight.skill.AddGuardMotionsDispatchEvent.Normal;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

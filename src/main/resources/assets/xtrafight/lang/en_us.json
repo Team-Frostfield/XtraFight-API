@@ -1,5 +1,7 @@
 {
-  "itemGroup.xtrafight": "Example Mod Tab",
-  "block.xtrafight.example_block": "Example Block",
-  "item.xtrafight.example_item": "Example Item"
+  "key.xtrafight.heavy_attack": "Heavy Attack",
+  "key.xtrafight.counter_attack": "Counter Attack",
+  "skill.xtrafight.category.counter_attack": "Counter Attack",
+  "skill.xtrafight.category.heavy_attack": "Heavy Attack",
+  "skill.xtrafight.category.offhand_innate_skill": "Offhand Weapon Innate"
 }

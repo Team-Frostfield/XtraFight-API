@@ -32,6 +32,9 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)
 @Deprecated(forRemoval = true)
+/**
+ Use {@link team.frostfield.xtrafight.compat.plugin.CompatibilityPlugin} instead.
+*/
 public @interface Compatibility {
 
     /**

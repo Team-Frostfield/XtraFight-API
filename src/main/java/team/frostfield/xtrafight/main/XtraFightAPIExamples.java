@@ -43,7 +43,7 @@ import team.frostfield.xtrafight.events.bus.ModBus;
 import team.frostfield.xtrafight.events.bus.NeoBus;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.extras.EventPriority;
 import team.frostfield.xtrafight.events.mc.MinecraftDispatchableEvents;
-import team.frostfield.xtrafight.events.xtrafight_api.dispatch.DispatchingEvent;
+import team.frostfield.xtrafight.events.xtrafight.dispatch.DispatchingEvent;
 import team.frostfield.xtrafight.utils.EnvironmentHelper.Environments;
 import yesman.epicfight.api.animation.AnimationManager;
 import yesman.epicfight.api.animation.Joint;
@@ -70,7 +70,6 @@ import yesman.epicfight.world.capabilities.item.CapabilityItem.Styles;
 import yesman.epicfight.world.capabilities.item.CapabilityItem.WeaponCategories;
 
 import java.util.Collection;
-import java.util.function.Supplier;
 
 // This class shows how this API is used, no more!
 @SuppressWarnings("removal")
@@ -285,7 +284,7 @@ class XtraFightAPIExamples {
         static final MovesetRegister MOVESET_REGISTRY = MovesetRegister.create(XtraFightAPIMod.MOD_ID);
 
         // then we build a capability
-        static final Supplier<DeferredCapabilityBuilder> BOKKEN_2H = () -> DeferredCapabilityBuilder.builder()
+        static final DeferredCapabilityBuilder BOKKEN_2H = DeferredCapabilityBuilder.builder()
                 .newMoveSet(
                         Styles.TWO_HAND,
                         XtraFightAPI.getInstance().identifier("bokken_2h"),
@@ -329,8 +328,8 @@ class XtraFightAPIExamples {
 
        // you can do a static-block, or you can define a DeferredWeapon and DeferredMoveset separately
        static {
-            ITEM_REGISTRY.registerWeapon("bokken", () -> BOKKEN_2H.get().buildWeapon());
-            MOVESET_REGISTRY.registerMoveset("bokken_2h", () -> BOKKEN_2H.get().buildMoveSet());
+            ITEM_REGISTRY.registerWeapon("bokken", BOKKEN_2H::buildWeapon);
+            MOVESET_REGISTRY.registerMoveset("bokken_2h", BOKKEN_2H::buildMoveSet);
        }
 
         // now you register the bus either by using ILoadableClass or calling the registries in the mod constructor
@@ -376,11 +375,11 @@ class XtraFightAPIExamples {
             , EventPriority.HIGHEST
             );
             // But here, if we put the override priority, it cancels the 2 above and overrides them, completely changing the result of the event itself
-            // Note that it can be only overridden if the boolean DispatchableEvent#canBeOverridden is true
+            // Note that it can be only overridden if the boolean DispatchableEvent#canBeOverwritten is true
             // The only un-overridable event is DispatchEvent used above
             MinecraftDispatchableEvents.Client.START_PRE.dispatchEvent(event ->
                             XtraFightAPI.LOGGER.debugIfDevSide("Hello from client start with the {} priority", event.getPriority().toString())
-            , EventPriority.OVERRIDE
+            , EventPriority.OVERWRITE
             );
             // Now, we move on the parameterized types
             // instead of passing the event instance, it passes the parameters from the event itself

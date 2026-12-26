@@ -17,5 +17,7 @@ public interface ModBus extends IEventBus {
         return new ModBusImpl(ModLoadingContext.get().getActiveContainer().getEventBus());
     }
 
+    String getModID();
+
 
 }

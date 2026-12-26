@@ -9,9 +9,12 @@
     "epicfight.common.GuardSkillMixin",
     "epicfight.common.ParrySkillMixin",
     "epicfight.common.PlayerPatchMixin",
+    "epicfight.common.SkillDataKeyMixin",
     "epicfight.common.WeaponTypeReloadListenerMixin",
     "minecraft.common.CrashReportMixin",
     "minecraft.common.CrashReportMixin$CrashReportCategoryAccessor",
+    "minecraft.common.EntityMixin",
+    "minecraft.common.MobMixin",
     "minecraft.common.PlayerMixin"
   ],
   "client": [

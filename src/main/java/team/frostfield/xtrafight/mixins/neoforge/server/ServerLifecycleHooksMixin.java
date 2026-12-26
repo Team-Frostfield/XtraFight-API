@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(ServerLifecycleHooks.class)
+@Mixin(value = ServerLifecycleHooks.class, remap = false, priority = 1005)
 public class ServerLifecycleHooksMixin {
 
     @Inject(

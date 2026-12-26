@@ -10,7 +10,7 @@ import yesman.epicfight.gameasset.Armatures;
 public final class ArmaturesManager {
     private ArmaturesManager() {}
 
-    public static void setArmatureFor(EntityType<?> type, AssetAccessor<? extends Armature> armatureAccessor) {
+    public static void registerAndReload(EntityType<?> type, AssetAccessor<? extends Armature> armatureAccessor) {
         Armatures.registerEntityTypeArmature(type, armatureAccessor);
         ResourceManager manager = AnimationManager.getAnimationResourceManager();
         if (manager != null) {

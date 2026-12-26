@@ -6,6 +6,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
 import org.jetbrains.annotations.ApiStatus.Internal;
+import org.jetbrains.annotations.Nullable;
 import team.frostfield.xtrafight.events.bus.ModBus;
 
 import java.util.Objects;
@@ -16,8 +17,10 @@ import java.util.function.Consumer;
 public class ModBusImpl implements ModBus {
 
     private final IEventBus originalBus;
+    private final String modID;
 
     public ModBusImpl(String modID) {
+        this.modID = modID;
         Optional<? extends ModContainer> container = ModList.get().getModContainerById(modID);
         if (container.isPresent()) {
             this.originalBus = container.get().getEventBus();
@@ -28,6 +31,13 @@ public class ModBusImpl implements ModBus {
 
     public ModBusImpl(IEventBus originalBus) {
         this.originalBus = Objects.requireNonNull(originalBus, "Original bus cannot be null");
+        this.modID = null;
+    }
+
+    @Override
+    @Nullable
+    public String getModID() {
+        return this.modID;
     }
 
     public IEventBus getOriginalBus() {

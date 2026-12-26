@@ -3,18 +3,19 @@ package team.frostfield.xtrafight.main;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
-import team.frostfield.xtrafight.utils.managers.LoadableClassManager;
 import team.frostfield.xtrafight.cls.loadable.enums.XtraFightLoadableEnums;
 import team.frostfield.xtrafight.compat.plugin.CompatibilityPlugin;
-import team.frostfield.xtrafight.utils.managers.CompatibilityPluginsManager;
 import team.frostfield.xtrafight.compat.plugin.xtrafight.XtraFightAPIPlugins;
 import team.frostfield.xtrafight.events.bus.ModBus;
-import team.frostfield.xtrafight.events.xtrafight_api.dispatch.DispatchingEvent;
+import team.frostfield.xtrafight.events.xtrafight.dispatch.DispatchingEvent;
 import team.frostfield.xtrafight.input.XtraFightAPIInputActions;
 import team.frostfield.xtrafight.skills.XtraFightAPISkillCategories;
 import team.frostfield.xtrafight.skills.XtraFightSkillSlots;
 import team.frostfield.xtrafight.utils.EnvironmentHelper;
+import team.frostfield.xtrafight.utils.managers.CompatibilityPluginsManager;
+import team.frostfield.xtrafight.utils.managers.LoadableClassManager;
 import yesman.epicfight.api.client.input.action.InputAction;
 import yesman.epicfight.skill.SkillCategory;
 import yesman.epicfight.skill.SkillSlot;
@@ -41,6 +42,10 @@ public final class XtraFightAPIMod implements XtraFightAPI {
             CompatibilityPluginsManager.registerPlugins(this.modBus, plugins);
         }
         DispatchingEvent.postEvent();
+        // Automatically loads every class upon constructing this mod
+        for (ModContainer container : ModList.get().getSortedMods()) {
+            LoadableClassManager.autoLoad(container.getModId());
+        }
 
         SkillSlot.ENUM_MANAGER.registerEnumCls(XtraFightAPI.MOD_ID, XtraFightSkillSlots.class);
         SkillCategory.ENUM_MANAGER.registerEnumCls(XtraFightAPI.MOD_ID, XtraFightAPISkillCategories.class);

@@ -9,6 +9,8 @@ import team.frostfield.xtrafight.events.mc.client.ClientTickDispatchEvent;
 import team.frostfield.xtrafight.events.mc.client.ClientTickDispatchEvent.ClientTickParams;
 import team.frostfield.xtrafight.events.mc.client.WorldLoadDispatchEvent;
 import team.frostfield.xtrafight.events.mc.client.WorldLoadDispatchEvent.WorldLoadParams;
+import team.frostfield.xtrafight.events.mc.entity.EntityPlaySoundDispatchEvent;
+import team.frostfield.xtrafight.events.mc.entity.EntityPlaySoundDispatchEvent.EntityPlaySoundParams;
 import team.frostfield.xtrafight.events.mc.entity.EntitySummonDispatchEvent;
 import team.frostfield.xtrafight.events.mc.entity.EntitySummonDispatchEvent.EntitySummonParams;
 import team.frostfield.xtrafight.events.mc.player.PlayerJoinDispatchEvent;
@@ -23,7 +25,8 @@ import team.frostfield.xtrafight.events.mc.server.ServerTickDispatchEvent;
 import team.frostfield.xtrafight.events.mc.server.ServerTickDispatchEvent.ServerTickParams;
 
 @Experimental
-public class MinecraftDispatchableEvents {
+public final class MinecraftDispatchableEvents {
+    private MinecraftDispatchableEvents() {}
 
     public static class Server {
         // fired when the server is loading/starting
@@ -66,5 +69,7 @@ public class MinecraftDispatchableEvents {
         public static final ParameterizedEventDispatch<EntitySummonDispatchEvent.Client, EntitySummonParams> SUMMON_CLIENT = ParameterizedEventDispatch.createParameterized(EventSide.CLIENT);
         // fired when an entity is summoned in the server's world
         public static final ParameterizedEventDispatch<EntitySummonDispatchEvent.Server, EntitySummonParams> SUMMON_SERVER = ParameterizedEventDispatch.createParameterized(EventSide.SERVER);
+        // fired when the entity plays a sound
+        public static final ParameterizedEventDispatch<EntityPlaySoundDispatchEvent, EntityPlaySoundParams> SOUND_PLAYING = ParameterizedEventDispatch.createParameterized();
     }
 }

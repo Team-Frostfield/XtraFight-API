@@ -32,6 +32,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 @Experimental
 public class DeferredCapabilityBuilder {
@@ -67,8 +68,13 @@ public class DeferredCapabilityBuilder {
         this.weaponCapabilityBuilder = WeaponCapability.builder();
     }
 
+    // Deferring
+    private static Supplier<DeferredCapabilityBuilder> supBuilder() {
+        return DeferredCapabilityBuilder::new;
+    }
+
     public static DeferredCapabilityBuilder builder() {
-        return new DeferredCapabilityBuilder();
+        return supBuilder().get();
     }
 
     @SafeVarargs

@@ -90,11 +90,11 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 dependencies {
     // the (:) represents (-) in the file's name, so we do "epicfight:21.17.3:sources"
 
-    // 21.17.3
-    implementation "curse.maven:epic-fight-mod-405076:8080214"
+    // 21.17.3.1
+    implementation "curse.maven:epic-fight-mod-405076:8175609"
 
-    // 21.17.3 sources (raw code)
-    compileOnlyApi "local:epicfight:21.17.3:sources"
+    // 21.17.3.1 sources (raw code)
+    compileOnlyApi "local:epicfight:21.17.3.1:sources"
 
 }
 

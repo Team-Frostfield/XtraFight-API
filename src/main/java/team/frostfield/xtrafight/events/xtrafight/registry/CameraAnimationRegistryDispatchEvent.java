@@ -1,4 +1,4 @@
-package team.frostfield.xtrafight.events.xtrafight_api.registry;
+package team.frostfield.xtrafight.events.xtrafight.registry;
 
 import team.frostfield.xtrafight.animation.client.CameraAnimatorAPI;
 import team.frostfield.xtrafight.events.dispatch.abstracts.DispatchEvent;

@@ -128,10 +128,14 @@ public class CodeUtils {
     }
 
     public static boolean hasAnnotationSuper(Class<?> cls, Class<? extends Annotation> annotationCls) {
+        Class<?> superClass = cls.getSuperclass();
+        return hasAnnotationSuper(cls, superClass, annotationCls);
+    }
+
+    public static boolean hasAnnotationSuper(Class<?> cls, Class<?> superClass, Class<? extends Annotation> annotationCls) {
         if (cls == null || annotationCls == null) return false;
         if (cls.isAnnotationPresent(annotationCls)) return true;
-        Class<?> superClass = cls.getSuperclass();
-        return superClass != null && hasAnnotationSuper(superClass, annotationCls);
+        return cls.isAnnotationPresent(annotationCls) || superClass.isAnnotationPresent(annotationCls);
     }
 
     public static boolean hasAnnotationSuper(Class<? extends Annotation> annotationCls) {

@@ -1,24 +1,24 @@
 package team.frostfield.xtrafight.events.dispatch.dispatchers;
 
-import team.frostfield.xtrafight.events.bus.NeoBus;
+import net.neoforged.fml.ModLoader;
+import net.neoforged.neoforge.common.NeoForge;
+import team.frostfield.xtrafight.cls.functions.Action;
 import team.frostfield.xtrafight.events.dispatch.abstracts.DispatchEvent;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.entires.ListenerEntry;
-import team.frostfield.xtrafight.events.dispatch.dispatchers.extras.EventBusType;
-import team.frostfield.xtrafight.events.dispatch.dispatchers.extras.EventDispatcher;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.extras.EventPriority;
 import team.frostfield.xtrafight.events.dispatch.marks.HybridEvent;
 import team.frostfield.xtrafight.events.dispatch.side.EventSide;
 import team.frostfield.xtrafight.main.XtraFightAPI;
 import team.frostfield.xtrafight.utils.code.CodeUtils;
-import net.neoforged.fml.ModLoader;
-import net.neoforged.neoforge.common.NeoForge;
 
 import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.Consumer;
 
+/**
+ *
+ */
 public class EventDispatch<T extends DispatchEvent> {
 
     protected final EventSide side;
@@ -42,44 +42,32 @@ public class EventDispatch<T extends DispatchEvent> {
         return new EventDispatch<>(side);
     }
 
-    public EventDispatch<T> dispatchEvent(EventDispatcher<T> listener) {
+    public EventDispatch<T> dispatchEvent(Action<T> listener) {
         return this.dispatchEvent(listener, EventPriority.MIDDLE);
     }
 
-    public EventDispatch<T> dispatchEvent(EventDispatcher<T> listener, EventPriority priority) {
-        if (priority == EventPriority.OVERRIDE && this.event != null) {
-            if (!this.event.canBeOverridden()) {
+    public EventDispatch<T> dispatchEvent(Action<T> listener, EventPriority priority) {
+        if (priority.is(EventPriority.OVERWRITE) && this.event != null) {
+            if (!this.event.canBeOverwritten()) {
                 XtraFightAPI.LOGGER.error("Cannot override event {}, not overridable!", this.event.getEventClsName());
             }
-            this.entries.removeIf(entry -> entry.priority() != priority && this.event.canBeOverridden());
+            // Overwrite the event if it's the same listener
+            this.entries.removeIf(entry -> entry.priority().isNot(EventPriority.OVERWRITE) && this.event.canBeOverwritten());
         }
 
+        // +1 everytime this method is called
         int sequence = this.sequenceGenerator.incrementAndGet();
-        this.addListener(new ListenerEntry<>(listener, priority, sequence));
+        ListenerEntry<T> entry = new ListenerEntry<>(listener, priority, sequence);
+        this.entries.add(entry);
 
         this.entries.sort(
-                Comparator.<ListenerEntry<T>>comparingInt(value -> value.priority().ordinal())
+                Comparator.<ListenerEntry<T>>comparingInt(ListenerEntry::ordinal)
                         .reversed()
                         .thenComparingInt(ListenerEntry::sequence)
         );
         return this;
     }
 
-    public void removeEvent(EventDispatcher<T> listener) {
-        this.entries.removeIf(entry -> entry.dispatcher().equals(listener));
-    }
-
-    public void forEachListener(Consumer<ListenerEntry<T>> eachListener) {
-        this.entries.forEach(eachListener);
-    }
-
-    public void clearListeners() {
-        this.entries.clear();
-    }
-
-    public void addListener(ListenerEntry<T> entry) {
-        this.entries.add(entry);
-    }
 
 
     public T postEvent(T dispatchableEvent) {
@@ -87,27 +75,20 @@ public class EventDispatch<T extends DispatchEvent> {
         this.event = dispatchableEvent;
         Class<?> eventClass = dispatchableEvent.getClass();
 
+        // If the annotation was found, it'd be posted to both the mod's and neoforge's event bus
+        // We check the abstract class for the annotation, if present, it'd automatically post for the subclasses
         boolean hasHybrid = CodeUtils.hasAnnotationSuper(eventClass, HybridEvent.class);
-        if (hasHybrid && CodeUtils.getSuperClass(eventClass) != DispatchEvent.class) {
-            HybridEvent hybridEvent = eventClass.getAnnotation(HybridEvent.class);
-            if (hybridEvent != null) {
-                if (hybridEvent.value() != EventBusType.BOTH) {
-                    switch (hybridEvent.value()) {
-                        case MOD -> ModLoader.postEvent(dispatchableEvent);
-                        case GAME -> NeoBus.EVENT_BUS.post(dispatchableEvent);
-                    }
-                } else {
-                    XtraFightAPI.LOGGER.warn("@HybridEvent value for {} is already defaulted to BOTH!", dispatchableEvent.getEventClsName());
-                }
-                this.postToAllBuses(dispatchableEvent);
-            }
+        if (hasHybrid && eventClass.getSuperclass() != DispatchEvent.class) {
+            this.postToAllBuses(dispatchableEvent);
         }
 
         if (!this.entries.isEmpty() && this.side.shouldDispatch()) {
             for (ListenerEntry<T> entry : this.entries) {
+                // BEFORE POSTING (DISPATCHING PHASE)
                 dispatchableEvent.onDispatch();
                 dispatchableEvent.setPriority(entry.priority());
-                entry.dispatcher().dispatch(dispatchableEvent);
+                // AFTER POSTING (POST PHASE)
+                entry.dispatcher().act(dispatchableEvent);
                 dispatchableEvent.onPost();
             }
         }
@@ -130,6 +111,7 @@ public class EventDispatch<T extends DispatchEvent> {
     public EventSide getSide() {
         return this.side;
     }
+
     public boolean hasListeners() {
         return !this.entries.isEmpty();
     }

@@ -1,7 +1,12 @@
 package team.frostfield.xtrafight.events.dispatch.dispatchers.entires;
 
+import team.frostfield.xtrafight.cls.functions.Action;
 import team.frostfield.xtrafight.events.dispatch.abstracts.DispatchEvent;
-import team.frostfield.xtrafight.events.dispatch.dispatchers.extras.EventDispatcher;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.extras.EventPriority;
 
-public record ListenerEntry<T extends DispatchEvent>(EventDispatcher<T> dispatcher, EventPriority priority, int sequence) {}
+public record ListenerEntry<T extends DispatchEvent>(Action<T> dispatcher, EventPriority priority, int sequence) {
+
+    public int ordinal() {
+        return this.priority.ordinal();
+    }
+}

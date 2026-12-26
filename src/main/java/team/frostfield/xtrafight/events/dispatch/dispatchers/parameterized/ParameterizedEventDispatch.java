@@ -19,7 +19,7 @@ import java.util.function.Predicate;
 
 @Experimental
 public class ParameterizedEventDispatch<T extends DispatchEvent & ParameterizedEvent, P extends EventParameters> extends EventDispatch<T> {
-    protected final BasicList<ParameterizedListenerEntry> parameterizedEntries = new BasicArrayList<>();
+    protected final BasicList<ParameterizedListenerEntry<P>> parameterizedEntries = new BasicArrayList<>();
 
     protected ParameterizedEventDispatch() {
         super(EventSide.BOTH);
@@ -32,6 +32,7 @@ public class ParameterizedEventDispatch<T extends DispatchEvent & ParameterizedE
     public static <T extends DispatchEvent & ParameterizedEvent, P extends EventParameters> ParameterizedEventDispatch<T, P> createParameterized() {
         return new ParameterizedEventDispatch<>();
     }
+    
 
     public static <T extends DispatchEvent & ParameterizedEvent, P extends EventParameters> ParameterizedEventDispatch<T, P> createParameterized(EventSide side) {
         return new ParameterizedEventDispatch<>(side);
@@ -44,19 +45,19 @@ public class ParameterizedEventDispatch<T extends DispatchEvent & ParameterizedE
     public ParameterizedEventDispatch<T, P> dispatchParameters(P listener, EventPriority priority) {
         Objects.requireNonNull(listener, "Listener cannot be null");
 
-        if (priority == EventPriority.OVERRIDE) {
-            if (!this.event.canBeOverridden()) {
+        if (priority.is(EventPriority.OVERWRITE)) {
+            if (!this.event.canBeOverwritten()) {
                 XtraFightAPI.LOGGER.error("Cannot override event {}, not overridable!", this.event.getEventClsName());
                 return this;
             }
-            this.parameterizedEntries.removeIf(entry -> entry.priority() != EventPriority.OVERRIDE && this.event.canBeOverridden());
+            this.parameterizedEntries.removeIf(entry -> entry.notOverwritePriority() && this.event.canBeOverwritten());
         }
 
         int sequence = this.sequenceGenerator.incrementAndGet();
-        this.addListener(new ParameterizedListenerEntry(listener, priority, sequence));
+        this.parameterizedEntries.add(new ParameterizedListenerEntry<>(listener, priority, sequence));
 
         this.parameterizedEntries.sort(
-                Comparator.<ParameterizedListenerEntry>comparingInt(entry -> entry.priority().ordinal())
+                Comparator.<ParameterizedListenerEntry<P>>comparingInt(ParameterizedListenerEntry::ordinal)
                         .reversed()
                         .thenComparingInt(ParameterizedListenerEntry::sequence)
         );
@@ -64,28 +65,28 @@ public class ParameterizedEventDispatch<T extends DispatchEvent & ParameterizedE
         return this;
     }
 
-    public void postEventParameterized(Action<P> action) {
+    public void postParameters(Action<P> action) {
         Objects.requireNonNull(action, "Action cannot be null");
 
         if (!this.side.shouldDispatch() || this.parameterizedEntries.isEmpty()) {
             return;
         }
 
-        for (ParameterizedListenerEntry entry : this.parameterizedEntries) {
-            action.act((P) entry.params());
+        for (ParameterizedListenerEntry<P> entry : this.parameterizedEntries) {
+            action.act(entry.params());
         }
     }
 
     public void postWithParams(T dispatchableEvent, Action<P> params) {
         super.postEvent(dispatchableEvent);
-        this.postEventParameterized(params);
+        this.postParameters(params);
     }
 
     public boolean postWithParamsAndCheckCanceled(T dispatchableEvent, Action<P> params) {
-        if (!super.postAndCheckCanceled(dispatchableEvent)) {
-            this.postEventParameterized(params);
-        }
-        return super.postAndCheckCanceled(dispatchableEvent);
+        return super.postAndCheckCanceled(dispatchableEvent) && this.postAndCheckCanceled(predict -> {
+            this.postParameters(params);
+            return dispatchableEvent.isCanceled();
+        });
     }
 
     public boolean postAndCheckCanceled(Predicate<P> action) {
@@ -95,22 +96,12 @@ public class ParameterizedEventDispatch<T extends DispatchEvent & ParameterizedE
             return false;
         }
 
-        for (ParameterizedListenerEntry entry : this.parameterizedEntries) {
-            if (action.test((P) entry.params())) {
+        for (ParameterizedListenerEntry<P> entry : this.parameterizedEntries) {
+            if (action.test(entry.params())) {
                 return true;
             }
         }
 
         return false;
-    }
-
-
-    @Override
-    public void clearListeners() {
-        this.parameterizedEntries.clear();
-    }
-
-    public void addListener(ParameterizedListenerEntry entry) {
-        this.parameterizedEntries.add(entry);
     }
 }

@@ -6,6 +6,7 @@ import yesman.epicfight.skill.SkillCategory;
 
 public enum XtraFightAPISkillCategories implements SkillCategory {
     HEAVY_ATTACK(false, false, false, XtraFightAPITranslations.SKILL_CATEGORY_HEAVY_ATTACK),
+    OFFHAND_WEAPON_INNATE(false, true, false, XtraFightAPITranslations.SKILL_CATEGORY_OFFHAND_WEAPON_INNATE),
     COUNTER_ATTACK(false, false, false, XtraFightAPITranslations.SKILL_CATEGORY_COUNTER_ATTACK);
 
     private final boolean shouldSave;

@@ -1,14 +1,5 @@
 package team.frostfield.xtrafight.client.gui;
 
-import team.frostfield.xtrafight.client.gui.data.DialogueData;
-import team.frostfield.xtrafight.client.gui.data.OptionStyle;
-import team.frostfield.xtrafight.client.gui.screens.InteractionMiniScreen;
-import team.frostfield.xtrafight.events.xtrafight_api.XtraFightAPIDispatchableEvents;
-import team.frostfield.xtrafight.events.xtrafight_api.entity.EntityInteractDispatchEvent;
-import team.frostfield.xtrafight.network.XtraFightAPINetworkManager;
-import team.frostfield.xtrafight.network.packets.client.CPFreezeEntity;
-import team.frostfield.xtrafight.utils.code.MathUtil;
-import team.frostfield.xtrafight.utils.color.Color;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
@@ -18,6 +9,15 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import team.frostfield.xtrafight.client.gui.data.DialogueData;
+import team.frostfield.xtrafight.client.gui.data.OptionStyle;
+import team.frostfield.xtrafight.client.gui.screens.InteractionMiniScreen;
+import team.frostfield.xtrafight.events.xtrafight.XtraFightAPIDispatchableEvents;
+import team.frostfield.xtrafight.events.xtrafight.entity.EntityInteractDispatchEvent;
+import team.frostfield.xtrafight.network.XtraFightAPINetworkManager;
+import team.frostfield.xtrafight.network.packets.client.CPFreezeEntity;
+import team.frostfield.xtrafight.utils.code.MathUtil;
+import team.frostfield.xtrafight.utils.color.Color;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -83,8 +83,7 @@ public final class InteractionAPI {
         this.pendingDialogueBuilder = DialogueData.builder(interactedEntity.getDisplayName(), "...");
 
         EntityInteractDispatchEvent entityInteractDE = new EntityInteractDispatchEvent(interacter, interactedEntity, this);
-        entityInteractDE.post();
-        XtraFightAPIDispatchableEvents.Entity.ENTITY_INTERACT.postEventParameterized(params -> params.onInteract(interacter, interactedEntity, this));
+        XtraFightAPIDispatchableEvents.Entity.ENTITY_INTERACT.postWithParams(entityInteractDE, params -> params.onInteract(interacter, interactedEntity, this));
 
         if (entityInteractDE.isCanceled()) {
             this.pendingDialogueBuilder = null;
@@ -140,8 +139,7 @@ public final class InteractionAPI {
         }
 
         EntityInteractDispatchEvent entityInteractDE = new EntityInteractDispatchEvent(interacter, interactedEntity, this);
-        entityInteractDE.post();
-        XtraFightAPIDispatchableEvents.Entity.ENTITY_INTERACT.postEventParameterized(params -> params.onInteract(interacter, interactedEntity, this));
+        XtraFightAPIDispatchableEvents.Entity.ENTITY_INTERACT.postWithParams(entityInteractDE, params -> params.onInteract(interacter, interactedEntity, this));
 
         if (entityInteractDE.isCanceled()) {
             this.pendingDialogueBuilder = null;

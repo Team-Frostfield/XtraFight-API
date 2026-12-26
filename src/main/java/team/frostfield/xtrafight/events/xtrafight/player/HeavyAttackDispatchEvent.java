@@ -1,4 +1,4 @@
-package team.frostfield.xtrafight.events.xtrafight_api.player;
+package team.frostfield.xtrafight.events.xtrafight.player;
 
 import team.frostfield.xtrafight.events.dispatch.abstracts.DispatchEvent;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.extras.EventParameters;
@@ -18,7 +18,6 @@ public class HeavyAttackDispatchEvent extends DispatchEvent implements Parameter
     public SkillContainer getSkillContainer() {
         return this.skillContainer;
     }
-
 
     public interface HeavyAttackParams extends EventParameters {
         void onHeavyAttack(SkillContainer container);

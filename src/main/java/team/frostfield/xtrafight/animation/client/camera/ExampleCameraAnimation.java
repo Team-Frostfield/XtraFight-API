@@ -1,7 +1,7 @@
 package team.frostfield.xtrafight.animation.client.camera;
 
 import team.frostfield.xtrafight.animation.client.CameraAnimatorAPI;
-import team.frostfield.xtrafight.events.xtrafight_api.registry.CameraAnimationRegistryDispatchEvent;
+import team.frostfield.xtrafight.events.xtrafight.registry.CameraAnimationRegistryDispatchEvent;
 import team.frostfield.xtrafight.main.XtraFightAPI;
 import team.frostfield.xtrafight.main.XtraFightAPIMod;
 import net.minecraft.resources.ResourceLocation;

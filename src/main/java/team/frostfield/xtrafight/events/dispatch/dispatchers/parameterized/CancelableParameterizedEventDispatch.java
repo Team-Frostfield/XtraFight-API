@@ -18,7 +18,7 @@ import java.util.function.Predicate;
 
 @Experimental
 public class CancelableParameterizedEventDispatch<T extends DispatchEvent & ParameterizedEvent, P extends EventParameters> extends ParameterizedEventDispatch<T, P> {
-    protected final BasicList<CancelableParameterizedListenerEntry> cancelableEntries = new BasicArrayList<>();
+    protected final BasicList<CancelableParameterizedListenerEntry<P>> cancelableEntries = new BasicArrayList<>();
 
     private CancelableParameterizedEventDispatch() {
         super(EventSide.BOTH);
@@ -52,18 +52,19 @@ public class CancelableParameterizedEventDispatch<T extends DispatchEvent & Para
         Objects.requireNonNull(listener, "Listener cannot be null");
         Objects.requireNonNull(priority, "Priority cannot be null");
 
-        if (priority == EventPriority.OVERRIDE) {
-            if (!this.event.canBeOverridden()) {
-                XtraFightAPI.LOGGER.error("Cannot override event {}, not overridable!", this.event.getEventClsName());
+        if (priority.is(EventPriority.OVERWRITE)) {
+            if (!this.event.canBeOverwritten()) {
+                XtraFightAPI.LOGGER.warn("Cannot override event {}, not overridable!", this.event.getEventClsName());
+                return this;
             }
-            this.cancelableEntries.removeIf(entry -> entry.priority() != EventPriority.OVERRIDE && this.event.canBeOverridden());
+            this.cancelableEntries.removeIf(entry -> entry.priority().isNot(EventPriority.OVERWRITE) && this.event.canBeOverwritten());
         }
 
         int sequence = this.sequenceGenerator.incrementAndGet();
-        this.addListener(new CancelableParameterizedListenerEntry(listener, priority, sequence, receiveCancelled));
+        this.addListener(new CancelableParameterizedListenerEntry<>(listener, priority, sequence, receiveCancelled));
 
         this.cancelableEntries.sort(
-                Comparator.<CancelableParameterizedListenerEntry>comparingInt(entry -> entry.priority().ordinal())
+                Comparator.<CancelableParameterizedListenerEntry<P>>comparingInt(CancelableParameterizedListenerEntry::ordinal)
                         .reversed()
                         .thenComparingInt(CancelableParameterizedListenerEntry::sequence)
         );
@@ -71,20 +72,18 @@ public class CancelableParameterizedEventDispatch<T extends DispatchEvent & Para
         return this;
     }
 
-    @SuppressWarnings("unchecked")
-    public void postEventParameterized(Action<P> action) {
+    public void postParameters(Action<P> action) {
         Objects.requireNonNull(action, "Action cannot be null");
 
         if (!this.side.shouldDispatch() || this.cancelableEntries.isEmpty()) {
             return;
         }
 
-        for (CancelableParameterizedListenerEntry entry : this.cancelableEntries) {
-            action.act((P) entry.params());
+        for (CancelableParameterizedListenerEntry<P> entry : this.cancelableEntries) {
+            action.act(entry.params());
         }
     }
 
-    @SuppressWarnings("unchecked")
     public boolean postAndCheckCanceled(Predicate<P> action) {
         Objects.requireNonNull(action, "Action cannot be null");
 
@@ -93,11 +92,11 @@ public class CancelableParameterizedEventDispatch<T extends DispatchEvent & Para
         }
 
         boolean canceled = false;
-        for (CancelableParameterizedListenerEntry entry : this.cancelableEntries) {
+        for (CancelableParameterizedListenerEntry<P> entry : this.cancelableEntries) {
             if (canceled && !entry.receiveCancelled()) {
                 continue;
             }
-            if (action.test((P) entry.params())) {
+            if (action.test(entry.params())) {
                 canceled = true;
             }
         }
@@ -105,7 +104,7 @@ public class CancelableParameterizedEventDispatch<T extends DispatchEvent & Para
         return canceled;
     }
 
-    public void addListener(CancelableParameterizedListenerEntry entry) {
+    public void addListener(CancelableParameterizedListenerEntry<P> entry) {
         this.cancelableEntries.add(entry);
     }
 }

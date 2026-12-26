@@ -50,7 +50,6 @@ public class ItemsBuilder {
         this.rawRegistry.register(modBus);
     }
 
-
     // Overload for simple items that don't need custom properties
     public <T extends Item> DeferredHolder<Item, T> newItem(String itemID, Function<Item.Properties, T> constructor) {
         return newItem(itemID, constructor, p -> p);

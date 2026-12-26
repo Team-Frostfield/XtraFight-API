@@ -1,4 +1,4 @@
-package team.frostfield.xtrafight.events.xtrafight_api.player;
+package team.frostfield.xtrafight.events.xtrafight.player;
 
 import team.frostfield.xtrafight.events.dispatch.abstracts.DispatchEvent;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.extras.EventParameters;
@@ -20,7 +20,7 @@ public class CounterAttackDispatchEvent extends DispatchEvent implements Paramet
 
     @FunctionalInterface
     public interface CounterAttackParams extends EventParameters {
-        void onCounter(SkillContainer container);
+        void onCounterAttack(SkillContainer container);
     }
 
 

@@ -1,4 +1,4 @@
-package team.frostfield.xtrafight.events.xtrafight_api.animation;
+package team.frostfield.xtrafight.events.xtrafight.animation;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;

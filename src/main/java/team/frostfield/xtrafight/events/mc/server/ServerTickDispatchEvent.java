@@ -26,7 +26,7 @@ public class ServerTickDispatchEvent extends DispatchEvent implements Parameteri
 
     @FunctionalInterface
     public interface ServerTickParams extends EventParameters {
-        void onServerTick(MinecraftServer server);
+        void onServerTick(MinecraftServer server, boolean hasTimeLeft);
     }
 
 }

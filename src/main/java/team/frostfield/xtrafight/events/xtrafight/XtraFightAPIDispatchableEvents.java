@@ -1,29 +1,29 @@
-package team.frostfield.xtrafight.events.xtrafight_api;
+package team.frostfield.xtrafight.events.xtrafight;
 
 import team.frostfield.xtrafight.events.dispatch.dispatchers.parameterized.CancelableParameterizedEventDispatch;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.parameterized.ParameterizedEventDispatch;
-import team.frostfield.xtrafight.events.xtrafight_api.animation.GrabAttackDispatchEvent;
-import team.frostfield.xtrafight.events.xtrafight_api.entity.EntityInteractDispatchEvent;
-import team.frostfield.xtrafight.events.xtrafight_api.entity.EntityInteractDispatchEvent.EntityInteractParams;
-import team.frostfield.xtrafight.events.xtrafight_api.player.AddPlayerMotionsDispatchEvent;
-import team.frostfield.xtrafight.events.xtrafight_api.player.AddPlayerMotionsDispatchEvent.AddPlayerMotionParams;
-import team.frostfield.xtrafight.events.xtrafight_api.player.CounterAttackDispatchEvent;
-import team.frostfield.xtrafight.events.xtrafight_api.player.CounterAttackDispatchEvent.CounterAttackParams;
-import team.frostfield.xtrafight.events.xtrafight_api.player.HeavyAttackDispatchEvent;
-import team.frostfield.xtrafight.events.xtrafight_api.player.HeavyAttackDispatchEvent.HeavyAttackParams;
-import team.frostfield.xtrafight.events.xtrafight_api.registry.CameraAnimationRegistryDispatchEvent;
-import team.frostfield.xtrafight.events.xtrafight_api.registry.CameraAnimationRegistryDispatchEvent.CameraRegistryParams;
-import team.frostfield.xtrafight.events.xtrafight_api.skill.AddGuardMotionsDispatchEvent;
-import team.frostfield.xtrafight.events.xtrafight_api.skill.AddGuardMotionsDispatchEvent.AddGuardMotionParams;
+import team.frostfield.xtrafight.events.xtrafight.entity.EntityInteractDispatchEvent;
+import team.frostfield.xtrafight.events.xtrafight.entity.EntityInteractDispatchEvent.EntityInteractParams;
+import team.frostfield.xtrafight.events.xtrafight.player.AddPlayerMotionsDispatchEvent;
+import team.frostfield.xtrafight.events.xtrafight.player.AddPlayerMotionsDispatchEvent.AddPlayerMotionParams;
+import team.frostfield.xtrafight.events.xtrafight.player.CounterAttackDispatchEvent;
+import team.frostfield.xtrafight.events.xtrafight.player.CounterAttackDispatchEvent.CounterAttackParams;
+import team.frostfield.xtrafight.events.xtrafight.player.HeavyAttackDispatchEvent;
+import team.frostfield.xtrafight.events.xtrafight.player.HeavyAttackDispatchEvent.HeavyAttackParams;
+import team.frostfield.xtrafight.events.xtrafight.registry.CameraAnimationRegistryDispatchEvent;
+import team.frostfield.xtrafight.events.xtrafight.registry.CameraAnimationRegistryDispatchEvent.CameraRegistryParams;
+import team.frostfield.xtrafight.events.xtrafight.skill.AddGuardMotionsDispatchEvent;
+import team.frostfield.xtrafight.events.xtrafight.skill.AddGuardMotionsDispatchEvent.AddGuardMotionParams;
 
-public class XtraFightAPIDispatchableEvents {
+public final class XtraFightAPIDispatchableEvents {
+
+    private XtraFightAPIDispatchableEvents() {}
 
     public static class Registry {
         private Registry(){}
         // registers camera animations
         public static final ParameterizedEventDispatch<CameraAnimationRegistryDispatchEvent, CameraRegistryParams> CAMERA_ANIMATIONS = ParameterizedEventDispatch.createParameterized();
     }
-    public XtraFightAPIDispatchableEvents() {}
 
     public static class Player {
         private Player(){}
@@ -48,10 +48,5 @@ public class XtraFightAPIDispatchableEvents {
     public static class Entity {
         public static final ParameterizedEventDispatch<EntityInteractDispatchEvent, EntityInteractParams> ENTITY_INTERACT = ParameterizedEventDispatch.createParameterized();
     }
-
-    public static class Animation {
-        public static final CancelableParameterizedEventDispatch<GrabAttackDispatchEvent, GrabAttackDispatchEvent.GrabAttackParams> GRAB_ATTACK = CancelableParameterizedEventDispatch.createCancelable();
-    }
-
 
 }

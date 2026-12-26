@@ -2,7 +2,6 @@ package team.frostfield.xtrafight.builders.epicfight;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
-import org.jetbrains.annotations.ApiStatus.Internal;
 import yesman.epicfight.api.animation.Joint;
 import yesman.epicfight.api.model.Armature;
 import yesman.epicfight.gameasset.Armatures;
@@ -52,12 +51,10 @@ public class ArmatureBuilder {
         return newArmatureI(modid, path, type::apply);
     }
 
-    @Internal
     private static <T extends Armature> ArmatureAccessor<T> newArmatureI(String modid, String path, ArmatureContructor<T> contructor) {
         return ArmatureAccessor.create(modid, path, contructor);
     }
 
-    @Internal
     private static <AR extends Armature> ArmatureAccessor<AR> newEntityArmatureI(EntityType<?> entity, String modid, String path, ArmatureContructor<AR> contructor) {
         ArmatureAccessor<AR> accessor = newArmatureI(modid, path, contructor);
         Armatures.registerEntityTypeArmature(entity, accessor);
@@ -78,12 +75,13 @@ public class ArmatureBuilder {
         public static final ArmatureType<WitherArmature> WITHER = new ArmatureType<>(WitherArmature::new);
         public static final ArmatureType<?> EMPTY = new ArmatureType<>((name, jointNumber, joint, jointMap) -> null);
 
-        public T apply(String name, int jointNumber, Joint joint, Map<String, Joint> jointMap) {
+
+        private T apply(String name, int jointNumber, Joint joint, Map<String, Joint> jointMap) {
             return this.constructor.invoke(name, jointNumber, joint, jointMap);
         }
 
         public static <T extends Armature> ArmatureType<T> of(ArmatureContructor<T> constructor) {
-            return new ArmatureType<T>(constructor);
+            return new ArmatureType<>(constructor);
         }
 
 

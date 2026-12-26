@@ -1,5 +1,6 @@
 package team.frostfield.xtrafight.utils.managers;
 
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.ModLoadingContext;
@@ -11,6 +12,7 @@ import org.objectweb.asm.Type;
 import sun.misc.Unsafe;
 import team.frostfield.xtrafight.cls.loadable.ILoadableClass;
 import team.frostfield.xtrafight.cls.loadable.enums.LoadableEnum;
+import team.frostfield.xtrafight.cls.loadable.marks.AutoLoad;
 import team.frostfield.xtrafight.cls.loadable.marks.Compatibility;
 import team.frostfield.xtrafight.cls.loadable.marks.Invoke;
 import team.frostfield.xtrafight.cls.maps.BasicHashMap;
@@ -24,9 +26,12 @@ import team.frostfield.xtrafight.shared.XtraFightAPISharedConstants;
 import team.frostfield.xtrafight.utils.EnvironmentHelper;
 import team.frostfield.xtrafight.utils.EnvironmentHelper.Environments;
 
+import java.lang.annotation.ElementType;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Modifier;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -37,138 +42,165 @@ public final class LoadableClassManager {
     private static final BasicMap<String, Class<? extends ILoadableClass>> PENDING_CLASSES = new BasicHashMap<>();
     private static final BasicMap<String, Class<? extends ILoadableClass>> ERRORED_CLASSES = new BasicHashMap<>();
 
+    /**
+     * Load your {@link ILoadableClass} classes using this method, preferably in the mod's constructor.
+     * To make a new instance of a {@link ModBus}, use {@link ModBus#from(IEventBus)} in your mod's constructor.
+     *
+     * @param bus             The instance of {@link ModBus} you made in the mod's constructor.
+     * @param loadableClasses The array of your loadable classes.
+     */
     @SafeVarargs
     public static void loadClass(ModBus bus, Class<? extends ILoadableClass>... loadableClasses) {
+        loadClasses(bus, Arrays.asList(loadableClasses));
+    }
+
+    public static void loadClasses(ModBus bus, Iterable<Class<? extends ILoadableClass>> loadableClasses) {
         for (Class<? extends ILoadableClass> loadableClass : loadableClasses) {
-            String className = loadableClass.getName();
-            String simpleClassName = loadableClass.getSimpleName();
+            loadSingleClass(bus, loadableClass);
+        }
+    }
 
-            if (!LoadableClassManager.acceptsImplementation(loadableClass)) {
-                LOGGER.error("Cannot load [{}]: doesn't accept implementations!", className);
-                continue;
-            }
+    private static void loadSingleClass(ModBus bus, Class<? extends ILoadableClass> loadableClass) {
+        String className = loadableClass.getName();
+        String simpleClassName = loadableClass.getSimpleName();
 
-            if (loadableClass.isEnum()) {
-                LOGGER.warn("Class [{}] is an enum class!, use LoadableClassManager#loadEnum instead!", simpleClassName);
-                continue;
-            }
+        // Can't load abstract classes/interfaces!
+        if (!LoadableClassManager.acceptsImplementation(loadableClass)) {
+            LOGGER.error("Cannot load [{}]: doesn't accept implementations!", className);
+            return;
+        }
 
-            if (LOADED_CLASSES.containsKey(className)) {
-                throw new ClassLoadingException("Class [" + className + "] is already loaded!");
-            }
+        if (loadableClass.isEnum()) {
+            LOGGER.warn("Class [{}] is an enum class!, use LoadableClassManager#loadEnum instead!", simpleClassName);
+            return;
+        }
 
-            Map<Class<?>, Object> allowedConstructorArgs = Map.of(
-                    Environments.class, EnvironmentHelper.getEnvironment(),
-                    ModBus.class, bus,
-                    NeoBus.class, NeoBus.EVENT_BUS,
-                    ModContainer.class, ModLoadingContext.get().getActiveContainer()
-            );
+        if (LOADED_CLASSES.containsKey(className)) {
+            throw new ClassLoadingException("Class [" + className + "] is already loaded!");
+        }
 
-            try {
-                Compatibility compatibilityAnn = loadableClass.getAnnotation(Compatibility.class);
-                StringBuilder modIDs = new StringBuilder();
+        // The optional constructor arguments, can be empty
+        Map<Class<?>, Object> allowedConstructorArgs = Map.of(
+                Environments.class, EnvironmentHelper.getEnvironment(),
+                ModBus.class, bus,
+                NeoBus.class, NeoBus.EVENT_BUS,
+                ModContainer.class, bus.getModID() != null
+                        ? ModList.get().getModContainerById(bus.getModID())
+                        : ModLoadingContext.get().getActiveContainer()
+        );
 
-                if (compatibilityAnn != null) {
-                    if (compatibilityAnn.clientSide() && !EnvironmentHelper.getEnvironment().is(Environments.CLIENT)) {
+        try {
+            Compatibility compatibilityAnn = loadableClass.getAnnotation(Compatibility.class);
+            StringBuilder modIDs = new StringBuilder();
+
+            if (compatibilityAnn != null) {
+                if (compatibilityAnn.clientSide() && !EnvironmentHelper.getEnvironment().is(Environments.CLIENT)) {
+                    if (compatibilityAnn.debug()) {
+                        LOGGER.debug("Skipping Client-Only Compatibility Class [{}]: On Dedicated Server.", simpleClassName);
+                    }
+                    PENDING_CLASSES.put(className, loadableClass);
+                    return;
+                }
+
+                String[] requiredMods = compatibilityAnn.modid();
+                boolean allModsLoaded = true;
+
+                for (String modid : requiredMods) {
+                    if (!ModList.get().isLoaded(modid)) {
+                        allModsLoaded = false;
                         if (compatibilityAnn.debug()) {
-                            LOGGER.debug("Skipping Client-Only Compatibility Class [{}]: On Dedicated Server.", simpleClassName);
+                            LOGGER.info("Compatibility class [{}] skipped: Missing mod '{}'.", className, modid);
                         }
-                        PENDING_CLASSES.put(className, loadableClass);
-                        continue;
+                        break;
                     }
 
-                    String[] requiredMods = compatibilityAnn.modid();
-                    boolean allModsLoaded = true;
-
-                    for (String modid : requiredMods) {
-                        if (!ModList.get().isLoaded(modid)) {
-                            allModsLoaded = false;
-                            if (compatibilityAnn.debug()) {
-                                LOGGER.info("Compatibility class [{}] skipped: Missing mod '{}'.", className, modid);
-                            }
-                            break;
-                        }
-
-                        modIDs.append(modIDs.isEmpty() ? "" : ", ")
-                                .append(ModList.get().getModContainerById(modid)
-                                        .map(ModContainer::getModId));
-                    }
-
-                    if (!allModsLoaded) {
-                        PENDING_CLASSES.put(className, loadableClass);
-                        continue;
-                    }
+                    modIDs.append(modIDs.isEmpty() ? "" : ", ")
+                            .append(ModList.get().getModContainerById(modid)
+                                    .map(ModContainer::getModId));
                 }
 
-                Constructor<?> selectedConstructor = null;
-                Object[] resolvedArgs = null;
-                int validConstructorCount = 0;
-
-                for (Constructor<?> constructor : loadableClass.getDeclaredConstructors()) {
-                    Class<?>[] parameterTypes = constructor.getParameterTypes();
-                    Object[] args = new Object[parameterTypes.length];
-                    boolean canResolve = true;
-
-                    for (int i = 0; i < parameterTypes.length; i++) {
-                        if (allowedConstructorArgs.containsKey(parameterTypes[i])) {
-                            args[i] = allowedConstructorArgs.get(parameterTypes[i]);
-                        } else {
-                            canResolve = false;
-                            break;
-                        }
+                if (!allModsLoaded) {
+                    if (compatibilityAnn.debug()) {
+                        LOGGER.info("Skipping compatibility class [{}], not all of the required mods were loaded!, detected: {}", simpleClassName, modIDs);
                     }
+                    PENDING_CLASSES.put(className, loadableClass);
+                    return;
+                }
+            }
 
-                    if (canResolve) {
-                        if (constructor.isAnnotationPresent(Invoke.class) || selectedConstructor == null) {
-                            validConstructorCount++;
-                            selectedConstructor = constructor;
-                            resolvedArgs = args;
-                        }
+            List<ResolvedConstructor> invokeConstructors = new ArrayList<>();
+            List<ResolvedConstructor> fallbackConstructors = new ArrayList<>();
+
+            for (Constructor<?> constructor : loadableClass.getDeclaredConstructors()) {
+                Class<?>[] parameterTypes = constructor.getParameterTypes();
+                Object[] args = new Object[parameterTypes.length];
+                boolean canResolve = true;
+
+                for (int i = 0; i < parameterTypes.length; i++) {
+                    if (allowedConstructorArgs.containsKey(parameterTypes[i])) {
+                        args[i] = allowedConstructorArgs.get(parameterTypes[i]);
+                    } else {
+                        canResolve = false;
+                        break;
                     }
                 }
 
-                if (selectedConstructor == null || validConstructorCount > 1) {
-                    String availableTypes = allowedConstructorArgs.keySet().stream()
-                            .map(Class::getSimpleName)
-                            .collect(Collectors.joining(", "));
-                    ERRORED_CLASSES.put(className, loadableClass);
-                    PENDING_CLASSES.removeIfPresent(className, loadableClass);
-                    IllegalArgumentException ex = new IllegalArgumentException(
-                            "Failed to load Class [%s]: Must have exactly one valid constructor. Constructors can accept any combination of these injectable types: [%s]"
-                                    .formatted(simpleClassName, availableTypes)
-                    );
-                    DeveloperException.throwExBoth(ex);
-                    continue;
+                if (canResolve) {
+                    ResolvedConstructor resolved = new ResolvedConstructor(constructor, args);
+                    if (constructor.isAnnotationPresent(Invoke.class)) {
+                        invokeConstructors.add(resolved);
+                    } else {
+                        fallbackConstructors.add(resolved);
+                    }
                 }
+            }
 
-                selectedConstructor.setAccessible(true);
-                ILoadableClass instance = (ILoadableClass) selectedConstructor.newInstance(resolvedArgs);
+            List<ResolvedConstructor> candidates = !invokeConstructors.isEmpty()
+                    ? invokeConstructors
+                    : fallbackConstructors;
 
-                instance.onModConstruct(bus);
-                instance.onGameConstruct(NeoBus.EVENT_BUS);
-
-                if (EnvironmentHelper.getEnvironment().is(Environments.CLIENT)) {
-                    instance.onModClientConstruct(bus);
-                    instance.onGameClientConstruct(NeoBus.EVENT_BUS);
-                }
-
-                if (selectedConstructor.isAnnotationPresent(Invoke.class)) {
-                    LOGGER.info("Constructed class [{}]", simpleClassName);
-                } else if (compatibilityAnn != null) {
-                    LOGGER.info("Loaded compatibility class [{}] for ({})", simpleClassName, modIDs);
-                } else {
-                    LOGGER.info("Loaded class: [{}]", simpleClassName);
-                }
-
-                ERRORED_CLASSES.removeIfPresent(className, loadableClass);
-                LOADED_CLASSES.put(className, loadableClass);
-            } catch (Exception e) {
-                XtraFightAPI.LOGGER.error("Failed to load class [{}], {}", simpleClassName, e);
+            if (candidates.size() != 1) {
+                String availableTypes = allowedConstructorArgs.keySet().stream()
+                        .map(Class::getSimpleName)
+                        .collect(Collectors.joining(", "));
                 ERRORED_CLASSES.put(className, loadableClass);
                 PENDING_CLASSES.removeIfPresent(className, loadableClass);
-                LOADED_CLASSES.removeIfPresent(className, loadableClass);
-                e.printStackTrace();
+                IllegalArgumentException ex = new IllegalArgumentException(
+                        "Failed to load Class [%s]: Must have exactly one valid constructor. Constructors can accept any combination of these injectable types: [%s]"
+                                .formatted(simpleClassName, availableTypes)
+                );
+                DeveloperException.throwExBoth(ex);
+                return;
             }
+
+            ResolvedConstructor selected = candidates.getFirst();
+            selected.constructor().setAccessible(true);
+            ILoadableClass instance = (ILoadableClass) selected.constructor().newInstance(selected.args());
+
+            instance.onModConstruct(bus);
+            instance.onGameConstruct(NeoBus.EVENT_BUS);
+
+            if (EnvironmentHelper.getEnvironment().is(Environments.CLIENT)) {
+                instance.onModClientConstruct(bus);
+                instance.onGameClientConstruct(NeoBus.EVENT_BUS);
+            }
+
+            if (selected.constructor().isAnnotationPresent(Invoke.class)) {
+                LOGGER.info("Constructed class [{}]", simpleClassName);
+            } else if (compatibilityAnn != null) {
+                LOGGER.info("Loaded compatibility class [{}] for ({})", simpleClassName, modIDs);
+            } else {
+                LOGGER.info("Loaded class: [{}]", simpleClassName);
+            }
+
+            ERRORED_CLASSES.removeIfPresent(className, loadableClass);
+            LOADED_CLASSES.put(className, loadableClass);
+        } catch (Exception e) {
+            XtraFightAPI.LOGGER.error("Failed to load class [{}], {}", simpleClassName, e);
+            ERRORED_CLASSES.put(className, loadableClass);
+            PENDING_CLASSES.removeIfPresent(className, loadableClass);
+            LOADED_CLASSES.removeIfPresent(className, loadableClass);
+            e.printStackTrace();
         }
     }
 
@@ -197,8 +229,9 @@ public final class LoadableClassManager {
 
     private static void checkUnloaded(String modId) {
         IModFileInfo modFile = ModList.get().getModFileById(modId);
-        if (modFile == null)
+        if (modFile == null) {
             return;
+        }
 
         ModFileScanData scanData = modFile.getFile().getScanResult();
         Type loadableClsType = Type.getType(ILoadableClass.class);
@@ -240,7 +273,8 @@ public final class LoadableClassManager {
                                     Unsafe unsafe = (Unsafe) unsafeField.get(null);
                                     ILoadableClass instance = (ILoadableClass) unsafe.allocateInstance(clazz);
                                     return !instance.ignoreNotLoadedWarning();
-                                } catch (Throwable ignored) {}
+                                } catch (Throwable ignored) {
+                                }
                             }
                         }
                     } catch (Throwable t) {
@@ -257,6 +291,35 @@ public final class LoadableClassManager {
                         }
                     }
                 });
+    }
+
+    public static void autoLoad(String modID) {
+        IModFileInfo fileInfo = ModList.get().getModFileById(modID);
+        IEventBus modBus = ModList.get().getModContainerById(modID).isPresent() ? ModList.get().getModContainerById(modID).get().getEventBus() : null;
+        if (fileInfo == null) {
+            return;
+        }
+
+        ModBus bus = ModBus.from(modBus);
+        ModFileScanData scanData = fileInfo.getFile().getScanResult();
+        ClassLoader classLoader = LoadableClassManager.class.getClassLoader();
+
+        List<Class<? extends ILoadableClass>> discovered = new ArrayList<>();
+        for (ModFileScanData.AnnotationData data : scanData.getAnnotatedBy(AutoLoad.class, ElementType.TYPE).toList()) {
+            try {
+                Class<?> rawClass = Class.forName(data.clazz().getClassName(), false, classLoader);
+                if (!ILoadableClass.class.isAssignableFrom(rawClass) || !acceptsImplementation(rawClass)) {
+                    continue;
+                }
+                @SuppressWarnings("unchecked")
+                Class<? extends ILoadableClass> loadableClass = (Class<? extends ILoadableClass>) rawClass;
+                discovered.add(loadableClass);
+            } catch (Exception | LinkageError e) {
+                LOGGER.error("Failed to resolve @AutoLoad class {}", data.clazz().getClassName(), e);
+            }
+        }
+
+        loadClasses(bus, discovered);
     }
 
     public static boolean acceptsImplementation(Class<?> clazz) {
@@ -282,4 +345,6 @@ public final class LoadableClassManager {
 
         runUnloadedCheck();
     }
+
+    private record ResolvedConstructor(Constructor<?> constructor, Object[] args) {}
 }

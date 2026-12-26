@@ -35,7 +35,7 @@ public class EnvironmentHelper {
         return Minecraft.getInstance();
     }
 
-    private static boolean isOfficialMC() {
+    public static boolean isOfficialMC() {
         if (!EnvironmentHelper.DIST.isClient()) return false;
         User user = EnvironmentHelper.getClient().getUser();
         return !user.getAccessToken().equals("0") && !user.getAccessToken().equals("NotValid");
@@ -48,7 +48,7 @@ public class EnvironmentHelper {
         XtraFightAPI.LOGGER.debugIfDevSide("Set the server and it's type: {}, {}", type.is(ServerTypes.SINGLE_PLAYER) ? "SinglePlayerServer" : server.getClass().getSimpleName(), type.getDisplayName());
     }
 
-    private static boolean isDevAndOfficialMC() {
+    public static boolean isDevAndOfficialMC() {
         return IS_DEVELOPER && isOfficialMC();
     }
 

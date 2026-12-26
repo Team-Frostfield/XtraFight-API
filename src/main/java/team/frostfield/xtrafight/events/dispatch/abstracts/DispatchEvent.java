@@ -7,6 +7,13 @@ import team.frostfield.xtrafight.events.dispatch.dispatchers.extras.EventPriorit
 
 import java.lang.reflect.Modifier;
 
+
+/**
+ * The base class of the dispatchable events, directly extending {@link Event} and {@link IModBusEvent} for ease of usage.
+ * This event merges the style of {@link yesman.epicfight.api.event.Event} and fabric's as well, making it more API friendly?
+ *
+ * @see team.frostfield.xtrafight.events.dispatch.dispatchers.EventDispatch
+ */
 public abstract class DispatchEvent extends Event implements IModBusEvent {
 
     protected boolean canceled;
@@ -15,6 +22,7 @@ public abstract class DispatchEvent extends Event implements IModBusEvent {
     protected DispatchEvent() {
         super();
     }
+
     @OverrideOnly
     public void onDispatch() {}
 
@@ -29,13 +37,19 @@ public abstract class DispatchEvent extends Event implements IModBusEvent {
         return this.canceled;
     }
 
-    public boolean canBeOverridden() {
+    public boolean canBeOverwritten() {
         return true;
+    }
+
+    public void cancel() {
+        this.setCanceled(true);
     }
 
     public void setCanceled(boolean canceled) {
         this.canceled = canceled;
-        this.onCancel();
+        if (canceled) {
+            this.onCancel();
+        }
     }
 
     public EventPriority getPriority() {

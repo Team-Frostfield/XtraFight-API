@@ -4,8 +4,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
 import team.frostfield.xtrafight.animation.XtraFightAPIAnimationStates;
 import team.frostfield.xtrafight.builders.epicfight.excap.deferred.DeferredCapabilityBuilder;
-import team.frostfield.xtrafight.events.xtrafight_api.XtraFightAPIDispatchableEvents;
-import team.frostfield.xtrafight.events.xtrafight_api.player.CounterAttackDispatchEvent;
+import team.frostfield.xtrafight.events.xtrafight.XtraFightAPIDispatchableEvents;
+import team.frostfield.xtrafight.events.xtrafight.player.CounterAttackDispatchEvent;
 import team.frostfield.xtrafight.gameassets.XtraFightAPISkillDataKeys;
 import team.frostfield.xtrafight.network.XtraFightAPINetworkManager;
 import team.frostfield.xtrafight.skills.XtraFightAPISkillCategories;
@@ -67,7 +67,7 @@ public class CounterAttack extends Skill {
             return;
         }
 
-        if (!XtraFightAPIDispatchableEvents.Player.COUNTER_ATTACK.postWithParamsAndCheckCanceled(counterAttackEvent, params -> params.onCounter(container))) {
+        if (!XtraFightAPIDispatchableEvents.Player.COUNTER_ATTACK.postWithParamsAndCheckCanceled(counterAttackEvent, params -> params.onCounterAttack(container))) {
             if (!EpicFightEventHooks.Player.CONSUME_SKILL.postWithListener(skillConsumeEvent, executor.getEventListener()).isCanceled()) {
                 skillConsumeEvent.getResourceType().consumer.consume(container, serverExecutor, this.counterConsumption);
             }

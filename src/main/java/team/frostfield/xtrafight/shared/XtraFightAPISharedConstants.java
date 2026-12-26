@@ -21,7 +21,7 @@ public class XtraFightAPISharedConstants {
     }
 
     public static boolean isLogicalServer() {
-        return EnvironmentHelper.isLogicalClient();
+        return EnvironmentHelper.isLogicalServer();
     }
 
     public static boolean isDeveloperEnvironment() {

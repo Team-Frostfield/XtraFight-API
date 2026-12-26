@@ -56,4 +56,8 @@ public class EntityBuilder {
     public Builder<?> getOriginalBuilder() {
         return this.builder;
     }
+
+    public EntityType<?> build(String entityId) {
+        return this.builder.build(entityId);
+    }
 }

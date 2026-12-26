@@ -1,4 +1,4 @@
-package team.frostfield.xtrafight.events.xtrafight_api.dispatch;
+package team.frostfield.xtrafight.events.xtrafight.dispatch;
 
 import net.neoforged.fml.ModLoader;
 import net.neoforged.neoforge.common.NeoForge;
@@ -10,7 +10,7 @@ public class DispatchingEvent extends DispatchEvent {
     private DispatchingEvent() {}
 
     @Override
-    public boolean canBeOverridden() {
+    public boolean canBeOverwritten() {
         return false;
     }
 

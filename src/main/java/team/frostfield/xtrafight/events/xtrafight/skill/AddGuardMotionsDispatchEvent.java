@@ -1,8 +1,11 @@
-package team.frostfield.xtrafight.events.xtrafight_api.skill;
+package team.frostfield.xtrafight.events.xtrafight.skill;
 
 import team.frostfield.xtrafight.events.dispatch.abstracts.DispatchEvent;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.extras.EventParameters;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.impls.ParameterizedEvent;
+import team.frostfield.xtrafight.events.dispatch.marks.HybridEvent;
+import yesman.epicfight.api.animation.AnimationManager;
+import yesman.epicfight.api.animation.types.StaticAnimation;
 import yesman.epicfight.skill.guard.GuardSkill;
 import yesman.epicfight.skill.guard.GuardSkill.Builder;
 import yesman.epicfight.skill.guard.ParryingSkill;
@@ -10,9 +13,10 @@ import yesman.epicfight.world.capabilities.entitypatch.player.PlayerPatch;
 import yesman.epicfight.world.capabilities.item.CapabilityItem;
 import yesman.epicfight.world.capabilities.item.WeaponCategory;
 
+import java.util.List;
 import java.util.function.BiFunction;
 
-
+@HybridEvent
 public abstract class AddGuardMotionsDispatchEvent extends DispatchEvent implements ParameterizedEvent {
 
     protected final GuardSkill.Builder builder;
@@ -41,8 +45,16 @@ public abstract class AddGuardMotionsDispatchEvent extends DispatchEvent impleme
             this.builder.addGuardMotion(category, function);
         }
 
+        public void addGuardMotion(WeaponCategory category, AnimationManager.AnimationAccessor<? extends StaticAnimation> animation) {
+            this.builder.addGuardMotion(category, ((capabilityItem, playerPatch) -> animation));
+        }
+
         public void addGuardBreakMotion(WeaponCategory category, BiFunction<CapabilityItem, PlayerPatch<?>, ?> function) {
             this.builder.addGuardBreakMotion(category, function);
+        }
+
+        public void addGuardBreakMotion(WeaponCategory category, AnimationManager.AnimationAccessor<? extends StaticAnimation> animation) {
+            this.builder.addGuardMotion(category, ((capabilityItem, playerPatch) -> animation));
         }
     }
 
@@ -53,6 +65,9 @@ public abstract class AddGuardMotionsDispatchEvent extends DispatchEvent impleme
             super(builder);
         }
 
+        public void addAdvancedGuardMotion(WeaponCategory category, List<AnimationManager.AnimationAccessor<? extends StaticAnimation>> animations) {
+            this.builder.addAdvancedGuardMotion(category, (capabilityItem, playerPatch) -> animations);
+        }
 
         public void addAdvancedGuardMotion(WeaponCategory category, BiFunction<CapabilityItem, PlayerPatch<?>, ?> function) {
             this.builder.addAdvancedGuardMotion(category, function);

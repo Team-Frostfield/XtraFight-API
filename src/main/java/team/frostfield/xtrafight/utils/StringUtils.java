@@ -20,6 +20,10 @@ public class StringUtils {
         return Character.toUpperCase(s.charAt(0)) + s.substring(1).toLowerCase();
     }
 
+    public static boolean isInvalid(String s) {
+        return isNullOrEmpty(s) || s.isBlank();
+    }
+
     public static String toCamelCase(String s) {
         if (s == null || s.isEmpty()) {
             return s;

@@ -5,6 +5,7 @@ import yesman.epicfight.skill.SkillSlot;
 
 public enum XtraFightSkillSlots implements SkillSlot {
     HEAVY_ATTACK(XtraFightAPISkillCategories.HEAVY_ATTACK),
+    OFFHAND_INNATE_SKILL(XtraFightAPISkillCategories.OFFHAND_WEAPON_INNATE),
     COUNTER_ATTACK(XtraFightAPISkillCategories.COUNTER_ATTACK);
 
     final int id;
