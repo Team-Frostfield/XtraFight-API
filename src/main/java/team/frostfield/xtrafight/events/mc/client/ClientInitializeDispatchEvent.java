@@ -5,11 +5,9 @@ import team.frostfield.xtrafight.events.dispatch.abstracts.DispatchEvent;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.extras.EventParameters;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.impls.ParameterizedEvent;
 import team.frostfield.xtrafight.events.dispatch.marks.HybridEvent;
-import team.frostfield.xtrafight.events.listener.EventKey;
 
 @HybridEvent
 public abstract class ClientInitializeDispatchEvent extends DispatchEvent implements ParameterizedEvent {
-    public static final EventKey<ClientInitializeDispatchEvent, ClientInitParams> KEY = EventKey.of(ClientInitializeDispatchEvent.class, ClientInitParams.class);
 
     protected final Minecraft minecraft;
 

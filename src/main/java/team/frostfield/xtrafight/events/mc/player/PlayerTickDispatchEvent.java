@@ -4,11 +4,8 @@ import net.minecraft.world.entity.player.Player;
 import team.frostfield.xtrafight.events.dispatch.abstracts.DispatchEvent;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.extras.EventParameters;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.impls.ParameterizedEvent;
-import team.frostfield.xtrafight.events.listener.EventKey;
 
 public abstract class PlayerTickDispatchEvent extends DispatchEvent implements ParameterizedEvent {
-    public static final EventKey<PlayerTickDispatchEvent, PlayerTickParams> KEY = EventKey.of(PlayerTickDispatchEvent.class, PlayerTickParams.class);
-
     private final Player player;
     public PlayerTickDispatchEvent(Player player) {
         this.player = player;

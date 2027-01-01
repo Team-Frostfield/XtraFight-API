@@ -4,10 +4,9 @@ import net.minecraft.server.MinecraftServer;
 import team.frostfield.xtrafight.events.dispatch.abstracts.DispatchEvent;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.extras.EventParameters;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.impls.ParameterizedEvent;
-import team.frostfield.xtrafight.events.listener.EventKey;
+import team.frostfield.xtrafight.events.key.EventKey;
 
 public abstract class ServerInitializeDispatchEvent extends DispatchEvent implements ParameterizedEvent {
-    public static final EventKey<ServerInitializeDispatchEvent, ServerInitParams> KEY = EventKey.of(ServerInitializeDispatchEvent.class, ServerInitParams.class);
     protected final MinecraftServer server;
 
     public ServerInitializeDispatchEvent(MinecraftServer server) {

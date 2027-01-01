@@ -16,6 +16,7 @@ import team.frostfield.xtrafight.events.dispatch.dispatchers.extras.EventPriorit
 import team.frostfield.xtrafight.events.dispatch.dispatchers.impls.ParameterizedEvent;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.parameterized.ParameterizedEventDispatch;
 import team.frostfield.xtrafight.events.dispatch.side.EventSide;
+import team.frostfield.xtrafight.events.key.EventKey;
 
 import java.util.ArrayList;
 import java.util.Comparator;

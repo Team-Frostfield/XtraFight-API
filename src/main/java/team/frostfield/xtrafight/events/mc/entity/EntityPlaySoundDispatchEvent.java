@@ -8,11 +8,10 @@ import team.frostfield.xtrafight.events.dispatch.abstracts.DispatchEvent;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.extras.EventParameters;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.impls.ParameterizedEvent;
 import team.frostfield.xtrafight.events.dispatch.marks.HybridEvent;
-import team.frostfield.xtrafight.events.listener.EventKey;
+import team.frostfield.xtrafight.events.key.EventKey;
 
 @HybridEvent
 public class EntityPlaySoundDispatchEvent extends DispatchEvent implements ParameterizedEvent {
-    public static final EventKey<EntityPlaySoundDispatchEvent, EntityPlaySoundParams> KEY = EventKey.of(EntityPlaySoundDispatchEvent.class, EntityPlaySoundParams.class);
 
     private final Entity entity;
     private final SoundEvent playedSound;

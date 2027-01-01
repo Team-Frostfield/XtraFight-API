@@ -10,12 +10,9 @@ import team.frostfield.xtrafight.events.dispatch.abstracts.DispatchEvent;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.extras.EventParameters;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.impls.ParameterizedEvent;
 import team.frostfield.xtrafight.events.dispatch.marks.HybridEvent;
-import team.frostfield.xtrafight.events.listener.EventKey;
 
 @HybridEvent
 public class EntityInteractDispatchEvent extends DispatchEvent implements ParameterizedEvent {
-    public static final EventKey<EntityInteractDispatchEvent, EntityInteractParams> KEY = EventKey.of(EntityInteractDispatchEvent.class, EntityInteractParams.class);
-
     private final Player interactor;
     private final Entity interactedTarget;
     private final InteractionAPI interactionAPI;

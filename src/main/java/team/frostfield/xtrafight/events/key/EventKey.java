@@ -1,4 +1,4 @@
-package team.frostfield.xtrafight.events.listener;
+package team.frostfield.xtrafight.events.key;
 
 import org.jetbrains.annotations.ApiStatus;
 import team.frostfield.xtrafight.events.dispatch.abstracts.DispatchEvent;

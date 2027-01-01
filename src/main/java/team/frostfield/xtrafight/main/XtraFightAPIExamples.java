@@ -42,6 +42,7 @@ import team.frostfield.xtrafight.compat.plugin.CompatibilityPlugin;
 import team.frostfield.xtrafight.events.bus.ModBus;
 import team.frostfield.xtrafight.events.bus.NeoBus;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.extras.EventPriority;
+import team.frostfield.xtrafight.events.key.EventKeys;
 import team.frostfield.xtrafight.events.mc.MinecraftDispatchableEvents;
 import team.frostfield.xtrafight.events.xtrafight.dispatch.DispatchingEvent;
 import team.frostfield.xtrafight.utils.EnvironmentHelper.Environments;
@@ -388,7 +389,7 @@ class XtraFightAPIExamples {
             XtraFightAPI.DISPATCH_BUS.addListener(DispatchingEvent.class, event -> XtraFightAPI.LOGGER.debugIfDevSide("Hello from dispatch bus!"));
             // And you still pass the arguments of the event
             // The interface is a void for this event so, no arguments are passed
-            XtraFightAPI.DISPATCH_BUS.addParameters(DispatchingEvent.KEY, () -> XtraFightAPI.LOGGER.debugIfDevSide("Hello from dispatch bus parameterized!"));
+            XtraFightAPI.DISPATCH_BUS.addParameters(EventKeys.DISPATCHING, () -> XtraFightAPI.LOGGER.debugIfDevSide("Hello from dispatch bus parameterized!"));
         }
     }
 

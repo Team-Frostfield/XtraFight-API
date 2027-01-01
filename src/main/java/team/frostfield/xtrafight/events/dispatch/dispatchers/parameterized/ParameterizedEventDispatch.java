@@ -12,7 +12,7 @@ import team.frostfield.xtrafight.events.dispatch.dispatchers.extras.EventPriorit
 import team.frostfield.xtrafight.events.dispatch.dispatchers.impls.ParameterizedEvent;
 import team.frostfield.xtrafight.events.dispatch.side.EventSide;
 import team.frostfield.xtrafight.events.listener.DispatchBus;
-import team.frostfield.xtrafight.events.listener.EventKey;
+import team.frostfield.xtrafight.events.key.EventKey;
 import team.frostfield.xtrafight.main.XtraFightAPI;
 
 import java.util.ArrayList;
