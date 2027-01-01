@@ -6,8 +6,8 @@ package team.frostfield.xtrafight.cls.annotations.ai;
  * <P>
  * <B>IF PRESENT</B>, note that the used code having this annotation is not safe to use!
  * </P>
- * @see AIAssisted
+ * @see AiAssisted
  */
-public @interface AIGenerated {
+public @interface AiGenerated {
     AiType value() default AiType.NONE;
 }

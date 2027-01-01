@@ -8,9 +8,9 @@ import java.lang.annotation.RetentionPolicy;
  * <P>
  * <B>IF PRESENT</B>, note that the used code having this annotation is not safe to use!
  * </P>
- * @see AIGenerated
+ * @see AiGenerated
  */
 @Retention(RetentionPolicy.SOURCE)
-public @interface AIAssisted {
+public @interface AiAssisted {
     AiType value() default AiType.NONE;
 }

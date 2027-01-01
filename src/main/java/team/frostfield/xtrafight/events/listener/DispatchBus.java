@@ -2,7 +2,7 @@ package team.frostfield.xtrafight.events.listener;
 
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
-import team.frostfield.xtrafight.cls.annotations.ai.AIAssisted;
+import team.frostfield.xtrafight.cls.annotations.ai.AiAssisted;
 import team.frostfield.xtrafight.cls.annotations.ai.AiType;
 import team.frostfield.xtrafight.cls.functions.Action;
 import team.frostfield.xtrafight.cls.maps.BasicHashMap;
@@ -22,7 +22,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
-@AIAssisted(AiType.GEMINI)
+@AiAssisted(AiType.GEMINI)
 public class DispatchBus {
 
     private static final BasicMap<String, DispatchBus> BUSES_BY_MOD = new BasicHashMap<>();
