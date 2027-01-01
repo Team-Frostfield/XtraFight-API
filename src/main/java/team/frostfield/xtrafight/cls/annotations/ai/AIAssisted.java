@@ -12,5 +12,5 @@ import java.lang.annotation.RetentionPolicy;
  */
 @Retention(RetentionPolicy.SOURCE)
 public @interface AIAssisted {
-    AIType value() default AIType.NONE;
+    AiType value() default AiType.NONE;
 }

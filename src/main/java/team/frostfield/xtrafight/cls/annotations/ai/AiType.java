@@ -1,6 +1,6 @@
 package team.frostfield.xtrafight.cls.annotations.ai;
 
-public enum AIType {
+public enum AiType {
     GEMINI,
     CHAT_GPT,
     CLAUDE,

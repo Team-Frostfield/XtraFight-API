@@ -3,7 +3,7 @@ package team.frostfield.xtrafight.events.listener;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 import team.frostfield.xtrafight.cls.annotations.ai.AIAssisted;
-import team.frostfield.xtrafight.cls.annotations.ai.AIType;
+import team.frostfield.xtrafight.cls.annotations.ai.AiType;
 import team.frostfield.xtrafight.cls.functions.Action;
 import team.frostfield.xtrafight.cls.maps.BasicHashMap;
 import team.frostfield.xtrafight.cls.maps.BasicMap;
@@ -22,7 +22,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
-@AIAssisted(AIType.GEMINI)
+@AIAssisted(AiType.GEMINI)
 public class DispatchBus {
 
     private static final BasicMap<String, DispatchBus> BUSES_BY_MOD = new BasicHashMap<>();
@@ -32,15 +32,12 @@ public class DispatchBus {
 
     @ApiStatus.Internal
     public DispatchBus(String modID) {
-        this.modID = Objects.requireNonNull(modID, "Mod-ID is null to create a DispatchBus!");
+        this.modID = modID;
         BUSES_BY_MOD.put(this.modID, this);
     }
 
     public static DispatchBus getOrCreate(String modID) {
-        return BUSES_BY_MOD.computeIfAbsent(
-                Objects.requireNonNull(modID, "Mod-ID is null to create a DispatchBus!"),
-                DispatchBus::new
-        );
+        return BUSES_BY_MOD.computeIfAbsent(modID, DispatchBus::new);
     }
 
     @Nullable

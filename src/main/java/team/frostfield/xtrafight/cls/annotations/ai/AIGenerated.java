@@ -9,5 +9,5 @@ package team.frostfield.xtrafight.cls.annotations.ai;
  * @see AIAssisted
  */
 public @interface AIGenerated {
-    AIType value() default AIType.NONE;
+    AiType value() default AiType.NONE;
 }
