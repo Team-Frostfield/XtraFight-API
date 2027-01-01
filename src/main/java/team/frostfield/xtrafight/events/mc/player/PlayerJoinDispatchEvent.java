@@ -7,8 +7,11 @@ import net.minecraft.world.level.Level;
 import team.frostfield.xtrafight.events.dispatch.abstracts.DispatchEvent;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.extras.EventParameters;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.impls.ParameterizedEvent;
+import team.frostfield.xtrafight.events.listener.EventKey;
 
 public abstract class PlayerJoinDispatchEvent extends DispatchEvent implements ParameterizedEvent {
+
+    public static final EventKey<PlayerJoinDispatchEvent, PlayerJoinWorldParams> KEY = EventKey.of(PlayerJoinDispatchEvent.class, PlayerJoinWorldParams.class);
 
     private final Player player;
     private final Level level;

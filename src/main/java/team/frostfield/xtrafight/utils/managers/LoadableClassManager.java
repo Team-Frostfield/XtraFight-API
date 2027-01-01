@@ -11,7 +11,7 @@ import org.apache.logging.log4j.Logger;
 import org.objectweb.asm.Type;
 import sun.misc.Unsafe;
 import team.frostfield.xtrafight.cls.loadable.ILoadableClass;
-import team.frostfield.xtrafight.cls.loadable.enums.LoadableEnum;
+import team.frostfield.xtrafight.cls.loadable.enums.ILoadableEnum;
 import team.frostfield.xtrafight.cls.loadable.marks.AutoLoad;
 import team.frostfield.xtrafight.cls.loadable.marks.Compatibility;
 import team.frostfield.xtrafight.cls.loadable.marks.Invoke;
@@ -22,6 +22,7 @@ import team.frostfield.xtrafight.events.bus.NeoBus;
 import team.frostfield.xtrafight.exception.ClassLoadingException;
 import team.frostfield.xtrafight.exception.DeveloperException;
 import team.frostfield.xtrafight.main.XtraFightAPI;
+import team.frostfield.xtrafight.main.XtraFightAPIMod;
 import team.frostfield.xtrafight.shared.XtraFightAPISharedConstants;
 import team.frostfield.xtrafight.utils.EnvironmentHelper;
 import team.frostfield.xtrafight.utils.EnvironmentHelper.Environments;
@@ -293,17 +294,26 @@ public final class LoadableClassManager {
                 });
     }
 
-    public static void autoLoad(String modID) {
+    /**
+     * Checks the mod file for any class that extends {@link ILoadableClass} for the annotation {@link AutoLoad}.
+     * The benefit of this annotation is to completely skip the method {@link LoadableClassManager#loadClass(ModBus, Class[])} in the mod's constructor.
+     * <P>
+     *  It's already called in {@link XtraFightAPIMod#doEpicAPIStuff()} and scanning every container via {@link ModList#getModContainerById(String)}.
+     * </P>
+     * @param modID The targeted mod, so it could be scanned for the annotation and autoload.
+     */
+    public static void scanFromModID(String modID) {
         IModFileInfo fileInfo = ModList.get().getModFileById(modID);
         IEventBus modBus = ModList.get().getModContainerById(modID).isPresent() ? ModList.get().getModContainerById(modID).get().getEventBus() : null;
         if (fileInfo == null) {
             return;
         }
 
-        ModBus bus = ModBus.from(modBus);
+        ModBus bus = modBus == null ? ModBus.active() : ModBus.from(modBus);
         ModFileScanData scanData = fileInfo.getFile().getScanResult();
         ClassLoader classLoader = LoadableClassManager.class.getClassLoader();
 
+        // Stores the found classes that has the annotation
         List<Class<? extends ILoadableClass>> discovered = new ArrayList<>();
         for (ModFileScanData.AnnotationData data : scanData.getAnnotatedBy(AutoLoad.class, ElementType.TYPE).toList()) {
             try {
@@ -318,7 +328,6 @@ public final class LoadableClassManager {
                 LOGGER.error("Failed to resolve @AutoLoad class {}", data.clazz().getClassName(), e);
             }
         }
-
         loadClasses(bus, discovered);
     }
 
@@ -326,18 +335,18 @@ public final class LoadableClassManager {
         return !clazz.isInterface() && !Modifier.isAbstract(clazz.getModifiers());
     }
 
-    public static void loadEnum(ModBus bus, LoadableEnum[] loadableEnumValues) {
+    public static void loadEnum(ModBus bus, ILoadableEnum[] loadableEnumValues) {
         Class<? extends ILoadableClass>[] commonClasses = Arrays.stream(loadableEnumValues)
                 .filter(loadableEnum -> !loadableEnum.isClientOnly())
-                .map(LoadableEnum::getLoadableClass)
+                .map(ILoadableEnum::getLoadableClass)
                 .<Class<? extends ILoadableClass>>toArray(Class[]::new);
 
         loadClass(bus, commonClasses);
 
         if (XtraFightAPISharedConstants.isLogicalClient()) {
             Class<? extends ILoadableClass>[] clientClasses = Arrays.stream(loadableEnumValues)
-                    .filter(LoadableEnum::isClientOnly)
-                    .map(LoadableEnum::getLoadableClass)
+                    .filter(ILoadableEnum::isClientOnly)
+                    .map(ILoadableEnum::getLoadableClass)
                     .<Class<? extends ILoadableClass>>toArray(Class[]::new);
 
             loadClass(bus, clientClasses);

@@ -1,8 +1,7 @@
 package team.frostfield.xtrafight.network.packets.server;
 
-import team.frostfield.xtrafight.cls.Comment;
+import team.frostfield.xtrafight.cls.annotations.util.Comment;
 import team.frostfield.xtrafight.main.XtraFightAPI;
-import team.frostfield.xtrafight.main.XtraFightAPIMod;
 import team.frostfield.xtrafight.network.interfaces.PacketBufHandler;
 import team.frostfield.xtrafight.network.packets.ICustomPacket;
 import team.frostfield.xtrafight.utils.EnvironmentHelper;

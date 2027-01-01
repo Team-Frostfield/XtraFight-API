@@ -35,7 +35,7 @@ import team.frostfield.xtrafight.builders.minecraft.GameRulesBuilder.EnumValue;
 import team.frostfield.xtrafight.builders.minecraft.GameRulesBuilder.SynchronizedGameRule;
 import team.frostfield.xtrafight.builders.minecraft.ItemsBuilder;
 import team.frostfield.xtrafight.cls.loadable.ILoadableClass;
-import team.frostfield.xtrafight.cls.loadable.enums.LoadableEnum;
+import team.frostfield.xtrafight.cls.loadable.enums.ILoadableEnum;
 import team.frostfield.xtrafight.cls.loadable.marks.Compatibility;
 import team.frostfield.xtrafight.cls.loadable.marks.Invoke;
 import team.frostfield.xtrafight.compat.plugin.CompatibilityPlugin;
@@ -384,6 +384,11 @@ class XtraFightAPIExamples {
             // Now, we move on the parameterized types
             // instead of passing the event instance, it passes the parameters from the event itself
             MinecraftDispatchableEvents.Client.START_POST.dispatchParameters(minecraft -> XtraFightAPI.LOGGER.debugIfDevSide("Hello from parameterized event!"));
+            // Or you can use the new DispatchBus provided by XtraFight
+            XtraFightAPI.DISPATCH_BUS.addListener(DispatchingEvent.class, event -> XtraFightAPI.LOGGER.debugIfDevSide("Hello from dispatch bus!"));
+            // And you still pass the arguments of the event
+            // The interface is a void for this event so, no arguments are passed
+            XtraFightAPI.DISPATCH_BUS.addParameters(DispatchingEvent.KEY, () -> XtraFightAPI.LOGGER.debugIfDevSide("Hello from dispatch bus parameterized!"));
         }
     }
 
@@ -435,18 +440,18 @@ class XtraFightAPIExamples {
         // Now, we move to enums
         // In here, we pass the loadable class inside the enum itself, and then loading them without calling anything
         // Check EpicAPILoadableEnums for example
-        public enum ExampleLoadableEnum implements LoadableEnum {
+        public enum ExampleILoadableEnum implements ILoadableEnum {
             LOADABLE_ENUM(LoadableEnumsAndClasses.class);
 
             private final Class<? extends ILoadableClass> loadableClass;
             private final boolean clientOnly;
 
-            ExampleLoadableEnum(Class<? extends ILoadableClass> loadableClass, boolean clientOnly) {
+            ExampleILoadableEnum(Class<? extends ILoadableClass> loadableClass, boolean clientOnly) {
                 this.loadableClass = loadableClass;
                 this.clientOnly = clientOnly;
             }
 
-            ExampleLoadableEnum(Class<? extends ILoadableClass> loadableClass) {
+            ExampleILoadableEnum(Class<? extends ILoadableClass> loadableClass) {
                 this(loadableClass, false);
             }
 

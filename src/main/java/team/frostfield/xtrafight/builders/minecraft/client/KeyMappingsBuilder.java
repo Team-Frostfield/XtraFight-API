@@ -60,7 +60,7 @@ public class KeyMappingsBuilder {
             return this.translationKey;
         }
 
-        // in case you want to add your own
+        // in case you want to addListener your own
         public static KeyCategory of(String translationKey) {
             MISC.translationKey = translationKey;
             return MISC;

@@ -1,4 +1,4 @@
-package team.frostfield.xtrafight.cls;
+package team.frostfield.xtrafight.cls.annotations.util;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

@@ -4,8 +4,10 @@ import net.minecraft.client.Minecraft;
 import team.frostfield.xtrafight.events.dispatch.abstracts.DispatchEvent;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.extras.EventParameters;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.impls.ParameterizedEvent;
+import team.frostfield.xtrafight.events.listener.EventKey;
 
 public class ClientTickDispatchEvent extends DispatchEvent implements ParameterizedEvent {
+    public static final EventKey<ClientTickDispatchEvent, ClientTickParams> KEY = EventKey.of(ClientTickDispatchEvent.class, ClientTickParams.class);
 
     private final Minecraft minecraft;
 

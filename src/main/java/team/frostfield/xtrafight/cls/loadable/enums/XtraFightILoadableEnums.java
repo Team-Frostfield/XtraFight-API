@@ -10,7 +10,7 @@ import team.frostfield.xtrafight.gameassets.XtraFightAPISkills;
 import team.frostfield.xtrafight.network.XtraFightAPINetworkManager;
 
 @Internal
-public enum XtraFightLoadableEnums implements LoadableEnum {
+public enum XtraFightILoadableEnums implements ILoadableEnum {
     NETWORK_MANAGER(XtraFightAPINetworkManager.class),
     CONFIG(XtraFightAPIConfigs.class),
     SOUND_MANAGER(XtraFightAPISoundsManager.class),
@@ -22,11 +22,11 @@ public enum XtraFightLoadableEnums implements LoadableEnum {
     private final Class<? extends ILoadableClass> loadableClass;
     private final boolean clientOnly;
 
-    XtraFightLoadableEnums(Class<? extends ILoadableClass> loadableClass) {
+    XtraFightILoadableEnums(Class<? extends ILoadableClass> loadableClass) {
         this(loadableClass, false);
     }
 
-    XtraFightLoadableEnums(Class<? extends ILoadableClass> loadableClass, boolean clientOnly) {
+    XtraFightILoadableEnums(Class<? extends ILoadableClass> loadableClass, boolean clientOnly) {
         this.loadableClass = loadableClass;
         this.clientOnly = clientOnly;
     }

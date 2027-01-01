@@ -5,6 +5,7 @@ import team.frostfield.xtrafight.events.dispatch.abstracts.DispatchEvent;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.extras.EventParameters;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.impls.ParameterizedEvent;
 import team.frostfield.xtrafight.events.dispatch.marks.HybridEvent;
+import team.frostfield.xtrafight.events.listener.EventKey;
 import team.frostfield.xtrafight.main.XtraFightAPI;
 
 import java.lang.reflect.Field;
@@ -13,6 +14,8 @@ import java.util.List;
 
 @HybridEvent
 public class CameraAnimationRegistryDispatchEvent extends DispatchEvent implements ParameterizedEvent {
+
+    public static final EventKey<CameraAnimationRegistryDispatchEvent, CameraRegistryParams> KEY = EventKey.of(CameraAnimationRegistryDispatchEvent.class, CameraRegistryParams.class);
 
     public void register(CameraAnimatorAPI.CamAnim... camAnims) {
         for (CameraAnimatorAPI.CamAnim camAnim : camAnims) {

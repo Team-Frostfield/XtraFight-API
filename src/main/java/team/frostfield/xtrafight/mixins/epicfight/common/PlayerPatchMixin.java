@@ -35,7 +35,7 @@ public abstract class PlayerPatchMixin<T extends Player> extends LivingEntityPat
             remap = false
     )
     private void xtrafight$onJoinWorld(T entity, Level level, boolean worldgenSpawn, CallbackInfo ci) {
-        // add HeavyAttack and CounterAttack as a default skill
+        // addListener HeavyAttack and CounterAttack as a default skill
         PlayerSkills skillCapability = this.getPlayerSkills();
         skillCapability.getSkillContainerFor(XtraFightSkillSlots.HEAVY_ATTACK).setSkill(XtraFightAPISkills.HEAVY_ATTACKS.get());
         skillCapability.getSkillContainerFor(XtraFightSkillSlots.COUNTER_ATTACK).setSkill(XtraFightAPISkills.COUNTER_ATTACK.get());

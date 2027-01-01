@@ -8,9 +8,12 @@ import team.frostfield.xtrafight.events.dispatch.abstracts.DispatchEvent;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.extras.EventParameters;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.impls.ParameterizedEvent;
 import team.frostfield.xtrafight.events.dispatch.marks.HybridEvent;
+import team.frostfield.xtrafight.events.listener.EventKey;
 
 @HybridEvent
 public abstract class WorldLoadDispatchEvent extends DispatchEvent implements ParameterizedEvent {
+    public static final EventKey<WorldLoadDispatchEvent, WorldLoadParams> KEY = EventKey.of(WorldLoadDispatchEvent.class, WorldLoadParams.class);
+
     protected final LevelStorageSource.LevelStorageAccess levelStorageAccess;
     protected final PackRepository packRepository;
     protected final WorldStem stem;

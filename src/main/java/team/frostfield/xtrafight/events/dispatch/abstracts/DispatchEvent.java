@@ -18,9 +18,11 @@ public abstract class DispatchEvent extends Event implements IModBusEvent {
 
     protected boolean canceled;
     protected EventPriority currentPriority;
+    private final Object synchronizer;
 
     protected DispatchEvent() {
         super();
+        this.synchronizer = new Object();
     }
 
     @OverrideOnly
@@ -54,6 +56,12 @@ public abstract class DispatchEvent extends Event implements IModBusEvent {
 
     public EventPriority getPriority() {
         return this.currentPriority;
+    }
+
+    public void run(Runnable task) {
+        synchronized (this.synchronizer) {
+            task.run();
+        }
     }
 
     public void setPriority(EventPriority currentPriority) {

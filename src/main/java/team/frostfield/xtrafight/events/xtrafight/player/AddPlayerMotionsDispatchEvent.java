@@ -4,6 +4,7 @@ import team.frostfield.xtrafight.events.dispatch.abstracts.DispatchEvent;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.extras.EventParameters;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.impls.ParameterizedEvent;
 import team.frostfield.xtrafight.events.dispatch.marks.HybridEvent;
+import team.frostfield.xtrafight.events.listener.EventKey;
 import yesman.epicfight.api.animation.AnimationManager.AnimationAccessor;
 import yesman.epicfight.api.animation.Animator;
 import yesman.epicfight.api.animation.LivingMotion;
@@ -12,7 +13,7 @@ import yesman.epicfight.world.capabilities.entitypatch.player.PlayerPatch;
 
 @HybridEvent
 public class AddPlayerMotionsDispatchEvent extends DispatchEvent implements ParameterizedEvent {
-
+    public static final EventKey<AddPlayerMotionsDispatchEvent, AddPlayerMotionParams> KEY = EventKey.of(AddPlayerMotionsDispatchEvent.class, AddPlayerMotionParams.class);
     private final Animator animator;
     private final PlayerPatch<?> playerPatch;
 

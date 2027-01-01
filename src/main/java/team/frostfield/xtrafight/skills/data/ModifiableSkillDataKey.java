@@ -3,7 +3,7 @@ package team.frostfield.xtrafight.skills.data;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import org.jetbrains.annotations.ApiStatus.Experimental;
-import team.frostfield.xtrafight.cls.Comment;
+import team.frostfield.xtrafight.cls.annotations.util.Comment;
 import yesman.epicfight.skill.Skill;
 import yesman.epicfight.skill.SkillDataKey;
 

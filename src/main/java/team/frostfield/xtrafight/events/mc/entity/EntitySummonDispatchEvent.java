@@ -7,8 +7,11 @@ import net.minecraft.world.level.Level;
 import team.frostfield.xtrafight.events.dispatch.abstracts.DispatchEvent;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.extras.EventParameters;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.impls.ParameterizedEvent;
+import team.frostfield.xtrafight.events.listener.EventKey;
 
 public abstract class EntitySummonDispatchEvent extends DispatchEvent implements ParameterizedEvent {
+
+    public static final EventKey<EntitySummonDispatchEvent, EntitySummonParams> KEY = EventKey.of(EntitySummonDispatchEvent.class, EntitySummonParams.class);
 
     private final Entity entity;
     private final Level level;

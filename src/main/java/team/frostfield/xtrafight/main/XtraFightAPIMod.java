@@ -5,7 +5,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
-import team.frostfield.xtrafight.cls.loadable.enums.XtraFightLoadableEnums;
+import team.frostfield.xtrafight.cls.loadable.enums.XtraFightILoadableEnums;
 import team.frostfield.xtrafight.compat.plugin.CompatibilityPlugin;
 import team.frostfield.xtrafight.compat.plugin.xtrafight.XtraFightAPIPlugins;
 import team.frostfield.xtrafight.events.bus.ModBus;
@@ -33,18 +33,21 @@ public final class XtraFightAPIMod implements XtraFightAPI {
         this.modBus = ModBus.from(modBus);
         this.container = container;
         this.doEpicAPIStuff();
+        LOGGER.debugIfDevSide("Tried to test the listener inside the constructor");
     }
 
+
+
     private void doEpicAPIStuff() {
-        LoadableClassManager.loadEnum(this.modBus, XtraFightLoadableEnums.values());
+        DispatchingEvent.postEvent();
+        LoadableClassManager.loadEnum(this.modBus, XtraFightILoadableEnums.values());
         Class<? extends CompatibilityPlugin>[] plugins = Arrays.stream(XtraFightAPIPlugins.values()).map(XtraFightAPIPlugins::getPluginCls).<Class<? extends CompatibilityPlugin>>toArray(Class[]::new);
         if (plugins.length != 0) {
             CompatibilityPluginsManager.registerPlugins(this.modBus, plugins);
         }
-        DispatchingEvent.postEvent();
         // Automatically loads every class upon constructing this mod
         for (ModContainer container : ModList.get().getSortedMods()) {
-            LoadableClassManager.autoLoad(container.getModId());
+            LoadableClassManager.scanFromModID(container.getModId());
         }
 
         SkillSlot.ENUM_MANAGER.registerEnumCls(XtraFightAPI.MOD_ID, XtraFightSkillSlots.class);

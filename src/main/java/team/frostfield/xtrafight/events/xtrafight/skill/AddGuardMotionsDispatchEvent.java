@@ -4,6 +4,7 @@ import team.frostfield.xtrafight.events.dispatch.abstracts.DispatchEvent;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.extras.EventParameters;
 import team.frostfield.xtrafight.events.dispatch.dispatchers.impls.ParameterizedEvent;
 import team.frostfield.xtrafight.events.dispatch.marks.HybridEvent;
+import team.frostfield.xtrafight.events.listener.EventKey;
 import yesman.epicfight.api.animation.AnimationManager;
 import yesman.epicfight.api.animation.types.StaticAnimation;
 import yesman.epicfight.skill.guard.GuardSkill;
@@ -18,7 +19,7 @@ import java.util.function.BiFunction;
 
 @HybridEvent
 public abstract class AddGuardMotionsDispatchEvent extends DispatchEvent implements ParameterizedEvent {
-
+    public static final EventKey<AddGuardMotionsDispatchEvent, AddGuardMotionParams> KEY = EventKey.of(AddGuardMotionsDispatchEvent.class, AddGuardMotionParams.class);
     protected final GuardSkill.Builder builder;
 
     public AddGuardMotionsDispatchEvent(GuardSkill.Builder builder) {
@@ -54,7 +55,7 @@ public abstract class AddGuardMotionsDispatchEvent extends DispatchEvent impleme
         }
 
         public void addGuardBreakMotion(WeaponCategory category, AnimationManager.AnimationAccessor<? extends StaticAnimation> animation) {
-            this.builder.addGuardMotion(category, ((capabilityItem, playerPatch) -> animation));
+            this.builder.addGuardBreakMotion(category, ((capabilityItem, playerPatch) -> animation));
         }
     }
 

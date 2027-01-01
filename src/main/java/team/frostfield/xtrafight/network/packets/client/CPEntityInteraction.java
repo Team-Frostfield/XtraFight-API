@@ -9,7 +9,7 @@ import net.minecraft.world.entity.Entity;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
 import team.frostfield.xtrafight.client.gui.InteractionType;
-import team.frostfield.xtrafight.cls.Comment;
+import team.frostfield.xtrafight.cls.annotations.util.Comment;
 import team.frostfield.xtrafight.main.XtraFightAPI;
 import team.frostfield.xtrafight.network.interfaces.PacketBufHandler;
 import team.frostfield.xtrafight.network.packets.ICustomPacket;

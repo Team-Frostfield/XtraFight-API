@@ -1,9 +1,9 @@
 package team.frostfield.xtrafight.cls.loadable.marks;
 
-import team.frostfield.xtrafight.cls.loadable.ILoadableClass;
-import team.frostfield.xtrafight.utils.managers.LoadableClassManager;
-import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
+import team.frostfield.xtrafight.cls.loadable.ILoadableClass;
+import team.frostfield.xtrafight.events.bus.ModBus;
+import team.frostfield.xtrafight.utils.managers.LoadableClassManager;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -27,14 +27,12 @@ import java.lang.annotation.Target;
  * }
  * </pre>
  *
- * @see LoadableClassManager#loadClass(IEventBus, Class[])
+ * @see LoadableClassManager#loadClass(ModBus, Class[])
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)
 @Deprecated(forRemoval = true)
-/**
- Use {@link team.frostfield.xtrafight.compat.plugin.CompatibilityPlugin} instead.
-*/
+// use team.frostfield.xtrafight.compat.plugin.CompatibilityPlugin instead
 public @interface Compatibility {
 
     /**
